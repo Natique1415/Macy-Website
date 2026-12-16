@@ -1,0 +1,92 @@
+/* ===== PRELOADER STYLES ===== */
+.preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  opacity: 1;
+  transition: opacity 0.8s ease-out;
+}
+
+.preloader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-video {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  background: #000;
+}
+
+/* Skip button for user convenience */
+.skip-button {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0;
+  animation: fadeInSkip 0.5s ease-in 1s forwards;
+  transition: all 0.2s ease;
+}
+
+.skip-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.05);
+}
+
+@keyframes fadeInSkip {
+  to {
+    opacity: 0.7;
+  }
+}
+
+/* Loading fallback */
+.loading-fallback {
+  display: none;
+  text-align: center;
+  color: white;
+  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.loading-fallback h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.loading-fallback p {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* Main content initially hidden */
+.main-content {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  padding-top: 32px;
+  box-sizing: border-box;
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+
+.main-content.show {
+  opacity: 1;
+}

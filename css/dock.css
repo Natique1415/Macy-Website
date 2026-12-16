@@ -1,0 +1,74 @@
+/* Dock and Icon Styles */
+.bottom-icons {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  z-index: 10;
+  padding-bottom: 12px;
+  transition: transform 0.3s ease;
+}
+
+.bottom-icons.dock-hidden {
+  transform: translateX(-50%) translateY(100%);
+  pointer-events: none;
+}
+
+.icon-group {
+  display: flex;
+  gap: 35px;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(24px) contrast(1.05) brightness(1.0) saturate(1.01);
+  -webkit-backdrop-filter: blur(24px) contrast(1.05) brightness(1.0) saturate(1.01);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  padding: 12px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+#mac-dock {
+  will-change: backdrop-filter;
+  transform: translateZ(0);
+}
+
+.icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+  position: relative;
+}
+
+.social-icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 0;
+  transition: transform 0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  background: transparent;
+  object-fit: contain;
+}
+
+.icon-group:hover .icon-item {
+  transition-duration: 0.15s;
+}
+
+.icon-item:hover .social-icon {
+  transform: scale(1.1);
+}
+
+/* Enhanced hover effects */
+.icon-group:hover {
+  transform: translateY(-2px);
+}
+
+.icon-item:active .social-icon {
+  transform: scale(0.95);
+}

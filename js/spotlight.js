@@ -1,42 +1,19 @@
-document.addEventListener('DOMContentLoaded', function () {
-  if (window.innerWidth <= 768) return;
+export function setupSpotlight() {
   const trigger = document.getElementById('spotlightTrigger');
   const overlay = document.getElementById('spotlightOverlay');
   const input = document.getElementById('spotlightInput');
   const resultsEl = document.getElementById('spotlightResults');
 
-  const items = [
-    {
-      name: 'GitHub',
-      description: 'Open GitHub profile',
-      url: 'https://github.com/Natique1415',
-      icon: 'icons/github.svg'
-    },
-    {
-      name: 'LinkedIn',
-      description: 'Open LinkedIn profile',
-      url: 'https://www.linkedin.com/in/natique-ibrar-alam54a6681b6/',
-      icon: 'icons/linkedin.svg'
-    },
-    {
-      name: 'Twitter',
-      description: 'Open Twitter profile',
-      url: 'https://x.com/NatiqueIbrar',
-      icon: 'icons/x.svg'
-    },
-    {
-      name: 'Gmail',
-      description: 'Compose email',
-      url: 'mailto:ibrarnatique8@gmail.com',
-      icon: 'icons/gmail.svg'
-    },
-    {
-      name: 'Resume PDF',
-      description: 'Open Resume PDF',
-      url: 'desktop-files/Resume.pdf',
-      iconType: 'pdf'
-    }
-  ];
+  const items = Array.from(document.querySelectorAll('#mac-dock a'), link => {
+    const image = link.querySelector('img');
+    const name = image.dataset.searchName || image.alt;
+    return {
+      name,
+      description: link.protocol === 'mailto:' ? 'Compose email' : `Open ${name} profile`,
+      icon: image.src,
+      action: () => link.click()
+    };
+  });
 
   let filteredItems = items;
   let activeIndex = 0;
@@ -57,47 +34,17 @@ document.addEventListener('DOMContentLoaded', function () {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  function getFileExtension(fileName) {
-    const extension = String(fileName)
-      .split('/')
-      .pop()
-      .split('.')
-      .pop()
-      .replace(/[^a-z0-9]/gi, '')
-      .slice(0, 4)
-      .toUpperCase();
-
-    return extension || 'FILE';
-  }
-
-  function getFileTypeClass(item) {
-    if (item.fileTypeClass) {
-      return item.fileTypeClass;
-    }
-
-    const extension = getFileExtension(item.extension || item.name).toLowerCase();
-
-    if (extension === 'pdf') {
-      return 'file-type-pdf';
-    }
-
-    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'].includes(extension)) {
-      return 'file-type-image';
-    }
-
-    return 'file-type-other';
-  }
-
   function highlightMatch(text, query) {
-    const safeText = escapeHtml(text);
-
     if (!query.trim()) {
-      return safeText;
+      return escapeHtml(text);
     }
 
     const pattern = new RegExp(`(${escapeRegExp(query.trim())})`, 'ig');
 
-    return safeText.replace(pattern, '<span class="spotlight-highlight">$1</span>');
+    return text.split(pattern).map((part, index) => {
+      const safe = escapeHtml(part);
+      return index % 2 ? `<span class="spotlight-highlight">${safe}</span>` : safe;
+    }).join('');
   }
 
   function getIconMarkup(item) {
@@ -117,13 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
       `;
     }
 
-    if (item.iconType === 'file') {
-      const extension = item.extension || getFileExtension(item.name);
-
-      return `<span class="spotlight-file-icon ${getFileTypeClass(item)}" aria-hidden="true">${escapeHtml(extension)}</span>`;
-    }
-
-    return '<span class="spotlight-pdf-icon" aria-hidden="true">PDF</span>';
+    return `<span class="spotlight-file-icon ${item.fileTypeClass}" aria-hidden="true">${item.extension}</span>`;
   }
 
   function renderResults() {
@@ -179,38 +120,9 @@ document.addEventListener('DOMContentLoaded', function () {
   function openResult(item) {
     if (!item) return;
 
-    if (typeof item.action === 'function') {
-      item.action();
-    } else if (item.url) {
-      window.open(item.url, '_blank', 'noopener');
-    }
-
+    item.action();
     closeSpotlight();
   }
-
-  function addItems(nextItems) {
-    if (!Array.isArray(nextItems)) return;
-
-    nextItems.forEach(function (item) {
-      if (item && item.name && item.description) {
-        items.push(item);
-      }
-    });
-
-    filterResults();
-  }
-
-  window.spotlightControls = {
-    addItems,
-    refresh: filterResults,
-    getItems: function () {
-      return items.slice();
-    }
-  };
-
-  document.addEventListener('desktopManifestItemsReady', function (e) {
-    addItems(e.detail && e.detail.items);
-  });
 
   trigger.addEventListener('click', openSpotlight);
   input.addEventListener('input', filterResults);
@@ -219,7 +131,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const result = e.target.closest('.spotlight-result');
     if (!result) return;
 
-    activeIndex = Number(result.dataset.index);
+    const index = Number(result.dataset.index);
+    if (index === activeIndex) return;
+    activeIndex = index;
     renderResults();
   });
 
@@ -273,4 +187,9 @@ document.addEventListener('DOMContentLoaded', function () {
       openResult(filteredItems[activeIndex]);
     }
   });
-});
+
+  return function addItems(entries) {
+    items.push(...entries);
+    filterResults();
+  };
+}

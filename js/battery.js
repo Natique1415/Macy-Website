@@ -11,22 +11,15 @@ function setBatteryLevel(level) {
   }
 }
 
-// Try to use Battery Status API
-document.addEventListener('DOMContentLoaded', function () {
-  // Check for API support
-  if ('getBattery' in navigator) {
-    navigator.getBattery().then(function (battery) {
-      function updateBattery() {
-        setBatteryLevel(battery.level);
-      }
-      // Initial update
-      updateBattery();
-      // Live update on battery change
-      battery.addEventListener('levelchange', updateBattery);
-      battery.addEventListener('chargingchange', updateBattery);
-    });
-  } else {
-    // Fallback: set to 75% if API not supported
+export async function setupBattery() {
+  if (!navigator.getBattery) return setBatteryLevel(0.75);
+
+  try {
+    const battery = await navigator.getBattery();
+    const update = () => setBatteryLevel(battery.level);
+    update();
+    battery.addEventListener('levelchange', update);
+  } catch {
     setBatteryLevel(0.75);
   }
-});
+}

@@ -15,30 +15,16 @@ function getFormattedTime(now) {
   return `${hour12}:${minutes} ${period}`;
 }
 
-function updateMenuTime() {
-  const now = new Date();
-  const hour = now.getHours();
-  const greetingEl = document.getElementById("currentTime");
-  const clockEl = document.getElementById("menuClock");
+export function setupClock() {
+  const greeting = document.querySelector('.greeting-text');
+  const clock = document.getElementById('menuClock');
 
-  if (greetingEl) {
-    const greetingText = document.createElement('span');
-    const nameText = document.createElement('span');
-
-    greetingText.className = 'greeting-text';
-    greetingText.textContent = getGreeting(hour);
-
-    nameText.className = 'greeting-name';
-    nameText.textContent = ", I'm Natique";
-
-    greetingEl.replaceChildren(greetingText, nameText);
+  function update() {
+    const now = new Date();
+    greeting.textContent = getGreeting(now.getHours());
+    clock.textContent = getFormattedTime(now);
+    setTimeout(update, 60000 - (now.getTime() % 60000));
   }
 
-  if (clockEl) {
-    clockEl.textContent = getFormattedTime(now);
-  }
+  update();
 }
-
-updateMenuTime();
-setInterval(updateMenuTime, 1000);
-

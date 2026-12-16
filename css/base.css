@@ -1,0 +1,65 @@
+/* Apple style fonts - Local fonts with fallbacks */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* Local SF Pro Display fonts */
+@font-face {
+  font-family: "SF Pro Display";
+  src: url('../fonts/sf-pro-display-medium.woff2') format('woff2'),
+    url('../fonts/sf-pro-display-medium.woff') format('woff');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF Pro Display";
+  src: url('../fonts/sf-pro-display-semibold.woff2') format('woff2'),
+    url('../fonts/sf-pro-display-semibold.woff') format('woff');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ===== MAIN WEBSITE STYLES ===== */
+body {
+  margin: 0;
+  padding: 0;
+  background: url('../images/bg.jpg') no-repeat center center fixed;
+  background-size: cover;
+  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: white;
+  height: 100vh;
+  /* prevents scrolling, comment it out if otherwise required */
+  overflow: hidden;
+}
+
+/* Custom Cursors */
+body {
+  cursor: url('../images/mac-cursor.png') 0 0, auto;
+}
+
+input,
+textarea {
+  cursor: url('../images/mac-cursor.png') 0 0, text !important;
+}
+
+a,
+button,
+.skip-button,
+.spotlight-trigger,
+.desktop-icon,
+.folder-file-row,
+.tl,
+.spotlight-result,
+.icon-item {
+  cursor: url('../images/mac-cursor-pointer.png') 0 0, pointer !important;
+}
+
+.desktop-icon.dragging {
+  cursor: url('../images/mac-cursor-pointer.png') 0 0, grabbing !important;
+}
+
+.tl-yellow,
+.tl-green {
+  cursor: url('../images/mac-cursor.png') 0 0, default !important;
+}
