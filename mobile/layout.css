@@ -194,44 +194,7 @@ body {
 }
 
 .icon-item a {
-  display: grid;
-  place-items: center;
   width: clamp(48px, 14vw, 60px);
-  aspect-ratio: 1;
-  border-radius: 24%;
-  background: white;
-  overflow: hidden;
-  box-shadow: 0 2px 6px #0003, inset 0 1px 1px #ffffff52;
-}
-
-.social-icon {
-  width: 70%;
-  height: 70%;
-  filter: none;
-}
-
-.icon-item a[href*="github.com"] {
-  background: linear-gradient(#353941, #15171b);
-}
-
-.icon-item a[href*="linkedin.com"] {
-  background: linear-gradient(#149ade, #0066aa);
-}
-
-.icon-item a[href^="https://github.com/"] img,
-.icon-item a[href*="linkedin.com"] img {
-  filter: brightness(0) invert(1);
-}
-
-.icon-item a[href^="https://x.com/"] img {
-  width: 100%;
-  height: 100%;
-  background: #000;
-}
-
-.icon-item:hover .social-icon,
-.icon-item:active .social-icon {
-  transform: none;
 }
 
 .home-tile:active .tile-art,
