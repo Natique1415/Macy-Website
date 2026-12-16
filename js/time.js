@@ -16,12 +16,13 @@ function getFormattedTime(now) {
 }
 
 export function setupClock() {
-  const greeting = document.querySelector('.greeting-text');
+  const greetings = document.querySelectorAll('.greeting-text');
   const clock = document.getElementById('menuClock');
 
   function update() {
     const now = new Date();
-    greeting.textContent = getGreeting(now.getHours());
+    const text = getGreeting(now.getHours());
+    for (const greeting of greetings) greeting.textContent = text;
     clock.textContent = getFormattedTime(now);
     setTimeout(update, 60000 - (now.getTime() % 60000));
   }

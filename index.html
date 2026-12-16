@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>~/natique</title>
+  <meta name="description" content="Explore Natique Ibrar Alam’s portfolio, résumé and certificates, or connect on GitHub and LinkedIn.">
   <script type="module" src="js/preloader.js"></script>
   <link rel="preload" href="fonts/sf-pro-display-medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/sf-pro-display-semibold.woff2" as="font" type="font/woff2" crossorigin>
@@ -103,11 +104,37 @@
       </div>
     </div>
 
-    <!-- Mobile Center Content -->
-    <div class="mobile-center-content">
-      <h1 class="mobile-name">Natique Ibrar Alam</h1>
-      <div class="mobile-files"></div>
-    </div>
+    <!-- Portrait home screen -->
+    <section class="mobile-home" aria-labelledby="mobileName">
+      <header class="mobile-identity">
+        <p>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#9cc7ff" d="M12 0C13 10 14 11 24 12C14 13 13 14 12 24C11 14 10 13 0 12C10 11 11 10 12 0Z"/>
+          </svg>
+          <span class="greeting-text"></span>, I'm
+        </p>
+        <h1 id="mobileName">Natique Ibrar Alam</h1>
+      </header>
+      <div class="mobile-files" aria-label="Home screen files"></div>
+      <button type="button" class="home-search" aria-haspopup="dialog" disabled>
+        <span>
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5"/>
+            <path d="M12.5 12.5L17 17" stroke-linecap="round"/>
+          </svg>
+          Search
+        </span>
+      </button>
+      <dialog class="home-panel" aria-labelledby="panelTitle">
+        <header>
+          <button type="button" class="panel-back">Back</button>
+          <h2 id="panelTitle"></h2>
+          <button type="button" class="panel-done">Done</button>
+        </header>
+        <input type="search" placeholder="Search files and folders" aria-label="Search files and folders" autocomplete="off">
+        <div class="panel-items"></div>
+      </dialog>
+    </section>
 
   </main>
 

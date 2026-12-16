@@ -16,7 +16,7 @@ const library = loadLibrary(document.getElementById('mainContent').dataset.manif
 async function setupLayout() {
   if (mobile.matches) {
     const { setupMobile } = await import('../mobile/home.js');
-    setupMobile(await library);
+    setupMobile(await library, mobile);
   } else {
     const { setupDesktop } = await import('./desktop-files.js');
     setupDesktop(await library, mobile);
