@@ -14,11 +14,11 @@ Serve `dist/` over HTTP to preview the published version. The build replaces thi
 
 The build checks HTML parsing, CSS syntax and declarations, JavaScript syntax and local asset paths. It adds version parameters to local URLs so browsers request updated assets. External links are left unchanged.
 
-Add documents under `desktop-files/`. Top-level files and folders appear on the desktop. Open subfolders in the same window and use Back, Forward or the folder path to navigate. Spotlight searches names and paths at every depth. Hidden entries are excluded. To keep an empty folder in Git, add a .gitkeep file inside it. Mobile shows all top-level files using their exact names and versioned links. Files inside folders stay in the desktop view. The build generates `dist/manifest.json` automatically.
+Add documents under `desktop-files/`. Top-level files and folders appear on the desktop. Open subfolders in the same window and use Back, Forward or the folder path to navigate. Spotlight searches names and paths at every depth. Hidden entries are excluded. To keep an empty folder in Git, add a .gitkeep file inside it. Mobile shows all top-level files using their exact names and versioned links. Tap a folder to expand it, then open nested folders full screen. Tap Search or swipe down on the home screen to search files, folders and social links. The build generates `dist/manifest.json` automatically.
 
 ## Mobile
 
-The mobile interface lives in `mobile/`. Edit `home.js` for file links, `layout.css` for the portrait layout and `boot.js` for the first-visit animation. The media condition on `#mobileStyles` in `index.html` controls both the stylesheet and the JavaScript layout.
+The mobile interface lives in `mobile/`. Edit `home.js` for folder navigation, `spotlight.js` for mobile search, `layout.css` for the portrait layout and `boot.js` for the first-visit animation. The media condition on `#mobileStyles` in `index.html` controls both the stylesheet and the JavaScript layout.
 
 Replace `images/bg.webp` to change the wallpaper. The build uses Sharp to create a centered 1080 × 1920 portrait crop in `dist/mobile/wallpaper.webp`. Only the desktop intro loads the MP4. The mobile intro has its own visit flag and respects reduced motion and data saving.
 

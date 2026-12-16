@@ -30,29 +30,44 @@ body {
   overflow: hidden;
 }
 
+/* File artwork shared by both layouts. */
+.desktop-file-svg.file-type-pdf {
+  color: rgba(255, 82, 82, 0.9);
+}
+
+.desktop-file-svg.file-type-image {
+  color: rgba(77, 214, 123, 0.9);
+}
+
+.desktop-file-svg.file-type-other {
+  color: rgba(210, 210, 210, 0.85);
+}
+
 /* Custom Cursors */
-body {
-  cursor: url('../images/mac-cursor.png') 0 0, auto;
-}
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: url('../images/mac-cursor.png') 0 0, auto;
+  }
 
-input,
-textarea {
-  cursor: url('../images/mac-cursor.png') 0 0, text !important;
-}
+  input,
+  textarea {
+    cursor: url('../images/mac-cursor.png') 0 0, text !important;
+  }
 
-a,
-button,
-.skip-button,
-.spotlight-trigger,
-.desktop-icon,
-.folder-file-row,
-.spotlight-result,
-.icon-item {
-  cursor: url('../images/mac-cursor-pointer.png') 0 0, pointer !important;
-}
+  a,
+  button,
+  .skip-button,
+  .spotlight-trigger,
+  .desktop-icon,
+  .folder-file-row,
+  .spotlight-result,
+  .icon-item {
+    cursor: url('../images/mac-cursor-pointer.png') 0 0, pointer !important;
+  }
 
-.desktop-icon.dragging {
-  cursor: url('../images/mac-cursor-pointer.png') 0 0, grabbing !important;
+  .desktop-icon.dragging {
+    cursor: url('../images/mac-cursor-pointer.png') 0 0, grabbing !important;
+  }
 }
 
 .mobile-home {

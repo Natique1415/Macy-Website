@@ -9,15 +9,17 @@
   <script type="module" src="js/preloader.js"></script>
   <link rel="preload" href="fonts/sf-pro-display-medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/sf-pro-display-semibold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="manifest.json" as="fetch" crossorigin>
+  <link rel="preload" href="mobile/wallpaper.webp" as="image" type="image/webp" media="(max-width: 768px)">
   <link rel="preload" href="images/bg.webp" as="image" type="image/webp" media="(min-width: 1025px)">
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/boot.css" />
   <link rel="stylesheet" href="css/status-bar.css" />
   <link rel="stylesheet" href="css/dock.css" />
-  <link rel="stylesheet" href="css/desktop.css" />
-  <link rel="stylesheet" href="css/windows.css" />
-  <link rel="stylesheet" href="css/folders.css" />
-  <link rel="stylesheet" href="css/spotlight.css" />
+  <link rel="stylesheet" href="css/desktop.css" media="not all and (max-width: 768px)" />
+  <link rel="stylesheet" href="css/windows.css" media="not all and (max-width: 768px)" />
+  <link rel="stylesheet" href="css/folders.css" media="not all and (max-width: 768px)" />
+  <link rel="stylesheet" href="css/spotlight.css" media="not all and (max-width: 768px)" />
   <link id="mobileStyles" rel="stylesheet" href="mobile/layout.css"
     media="(max-width: 768px), (max-width: 1024px) and (pointer: coarse) and (hover: none)" />
   <link rel="icon" href="images/pineapple.png" type="image/png">

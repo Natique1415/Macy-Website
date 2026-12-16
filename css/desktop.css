@@ -145,15 +145,3 @@
 .spotlight-file-icon.file-type-other {
   color: rgba(210, 210, 210, 0.85);
 }
-
-.desktop-file-svg.file-type-pdf {
-  color: rgba(255, 82, 82, 0.9);
-}
-
-.desktop-file-svg.file-type-image {
-  color: rgba(77, 214, 123, 0.9);
-}
-
-.desktop-file-svg.file-type-other {
-  color: rgba(210, 210, 210, 0.85);
-}
