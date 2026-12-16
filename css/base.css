@@ -54,3 +54,7 @@ button,
 .desktop-icon.dragging {
   cursor: url('../images/mac-cursor-pointer.png') 0 0, grabbing !important;
 }
+
+.mobile-center-content {
+  display: none;
+}

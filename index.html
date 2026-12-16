@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>~/natique</title>
   <script type="module" src="js/preloader.js"></script>
   <link rel="preload" href="fonts/sf-pro-display-medium.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,7 +17,8 @@
   <link rel="stylesheet" href="css/windows.css" />
   <link rel="stylesheet" href="css/folders.css" />
   <link rel="stylesheet" href="css/spotlight.css" />
-  <link rel="stylesheet" href="css/mobile.css" />
+  <link id="mobileStyles" rel="stylesheet" href="css/mobile.css"
+    media="(max-width: 768px), (max-width: 1024px) and (pointer: coarse) and (hover: none)" />
   <link rel="icon" href="images/pineapple.png" type="image/png">
 </head>
 
@@ -36,7 +37,7 @@
   </div>
 
   <!-- Main Website Content -->
-  <div class="main-content" id="mainContent" data-manifest="manifest.json">
+  <main class="main-content" id="mainContent" data-manifest="manifest.json">
     <!-- Time Section -->
     <div class="status-bar">
       <div class="left-content">
@@ -54,8 +55,8 @@
           </svg>
         </button>
         <div class="menu-clock" id="menuClock">--:-- --</div>
-        <object data="icons/cellular-connection.svg" type="image/svg+xml" class="icon"></object>
-        <object data="icons/wifi.svg" type="image/svg+xml" class="icon"></object>
+        <img src="icons/cellular-connection.svg" alt="" class="icon">
+        <img src="icons/wifi.svg" alt="" class="icon">
         <svg id="battery-icon" width="28" height="13" viewBox="0 0 28 13" fill="none" xmlns="http://www.w3.org/2000/svg"
           class="icon">
           <rect opacity="0.35" x="0.506836" y="0.5" width="24" height="12" rx="3.8" stroke="white" />
@@ -114,7 +115,7 @@
       <div class="mobile-files"></div>
     </div>
 
-  </div>
+  </main>
 
   <template id="fileIconTemplate">
     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 72" fill="none">

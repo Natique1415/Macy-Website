@@ -1,4 +1,7 @@
 import { setupWindow, setupDesktopIcon } from './windows.js';
+import { createFileSvg, createFolderSvg } from './file-icons.js';
+import { setupDock } from './dock.js';
+import { setupSpotlight } from './spotlight.js';
 
 function createResizeHandle(direction) {
   const handle = document.createElement('div');
@@ -6,69 +9,6 @@ function createResizeHandle(direction) {
   handle.dataset.resizeHandle = direction;
 
   return handle;
-}
-
-function createFolderSvg() {
-  const wrapper = document.createElement('div');
-
-  wrapper.innerHTML = `
-    <svg class="desktop-folder-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 58" fill="none" aria-hidden="true">
-      <path d="M5 13.5C5 10.7 7.2 8.5 10 8.5H25.6L31.2 14.5H58C60.8 14.5 63 16.7 63 19.5V47.5C63 50.3 60.8 52.5 58 52.5H10C7.2 52.5 5 50.3 5 47.5V13.5Z" fill="rgba(80,166,255,0.9)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
-      <path d="M5 22H63V47.5C63 50.3 60.8 52.5 58 52.5H10C7.2 52.5 5 50.3 5 47.5V22Z" fill="rgba(35,127,245,0.95)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
-      <path d="M10 19H58" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-  `;
-
-  return wrapper.firstElementChild;
-}
-
-function getFileExtension(fileName) {
-  const extension = String(fileName)
-    .split('/')
-    .pop()
-    .split('.')
-    .pop()
-    .replace(/[^a-z0-9]/gi, '')
-    .slice(0, 4)
-    .toUpperCase();
-
-  return extension || 'FILE';
-}
-
-function getFileTypeClass(extension) {
-
-  if (extension === 'PDF') {
-    return 'file-type-pdf';
-  }
-
-  if (['PNG', 'JPG', 'JPEG', 'GIF', 'WEBP', 'SVG'].includes(extension)) {
-    return 'file-type-image';
-  }
-
-  return 'file-type-other';
-}
-
-function createFileSvg(file) {
-  const svg = document.getElementById('fileIconTemplate').content.firstElementChild.cloneNode(true);
-  svg.classList.add('desktop-file-svg', file.fileTypeClass);
-  svg.querySelector('text').textContent = file.extension;
-  return svg;
-}
-
-function createFileItem({ name, path, version }, parent) {
-  const extension = getFileExtension(name);
-  const url = path.split('/').map(encodeURIComponent).join('/') +
-    (version ? `?v=${version}` : '');
-  return {
-    name,
-    path,
-    url,
-    description: parent?.path.slice('desktop-files/'.length) || 'Open file',
-    iconType: 'file',
-    extension,
-    fileTypeClass: getFileTypeClass(extension),
-    action: () => window.open(url, '_blank', 'noopener')
-  };
 }
 
 function createRow(item, navigate) {
@@ -242,62 +182,31 @@ function createFolderWindow() {
   return { overlay, windowEl, open };
 }
 
-// The desktop, folder rows and Spotlight share the same items and file URLs.
-function indexEntry(entry, parent, folderWindow, results) {
-  if (entry.type !== 'folder') {
-    const file = createFileItem(entry, parent);
-    results.push(file);
-    return file;
+export function setupDesktop({ roots, items }, mobile) {
+  const desktop = document.getElementById('mainContent');
+  const windows = new Map();
+
+  function openItem(item) {
+    if (item.iconType === 'file') {
+      window.open(item.url, '_blank', 'noopener');
+      return;
+    }
+
+    let root = item;
+    while (root.parent) root = root.parent;
+    if (!windows.has(root)) {
+      const folder = createFolderWindow();
+      desktop.append(folder.overlay, folder.windowEl);
+      windows.set(root, folder);
+    }
+    windows.get(root).open(item);
   }
 
-  const folder = {
-    name: entry.name,
-    path: entry.path,
-    parent,
-    description: parent?.path.slice('desktop-files/'.length) || 'Open folder',
-    iconType: 'folder',
-    action: () => folderWindow.open(folder)
-  };
-  results.push(folder);
-  folder.children = entry.children.map(child => indexEntry(child, folder, folderWindow, results));
-  return folder;
-}
-
-export async function loadManifest() {
-  const desktop = document.getElementById('mainContent');
-  const response = await fetch(desktop.dataset.manifest);
-  if (!response.ok) throw new Error(`Manifest request failed (${response.status})`);
-  return response.json();
-}
-
-export function renderMobileFiles(manifest) {
-  const container = document.querySelector('.mobile-files');
-  for (const entry of manifest) {
-    if (entry.type !== 'file') continue;
-    const file = createFileItem(entry);
-    const link = document.createElement('a');
-    link.href = file.url;
-    link.target = '_blank';
-    link.rel = 'noopener';
-
-    const label = document.createElement('span');
-    label.textContent = file.name;
-    link.append(createFileSvg(file), label);
-    container.append(link);
-  }
-}
-
-export function renderDesktop(manifest) {
-  const desktop = document.getElementById('mainContent');
-  const results = [];
-  manifest.forEach((entry, index) => {
-    const folderWindow = entry.type === 'folder' ? createFolderWindow() : null;
-    if (folderWindow) desktop.append(folderWindow.overlay, folderWindow.windowEl);
-
-    const item = indexEntry(entry, null, folderWindow, results);
+  setupDock();
+  setupSpotlight(items, openItem, mobile);
+  roots.forEach((item, index) => {
     const icon = createDesktopIcon(item, index);
     desktop.append(icon);
-    setupDesktopIcon(icon, item.action);
+    setupDesktopIcon(icon, () => openItem(item));
   });
-  return results;
 }

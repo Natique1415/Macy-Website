@@ -1,30 +1,27 @@
 import { setupClock } from './time.js';
 import { setupBattery } from './battery.js';
-import { setupDock } from './dock.js';
-import { setupSpotlight } from './spotlight.js';
-import { loadManifest, renderDesktop, renderMobileFiles } from './desktop-files.js';
+import { createLibrary, loadLibrary } from './library.js';
 
 setupClock();
 setupBattery();
 
-// Share one manifest request across layouts, including when the viewport changes.
-const manifest = loadManifest().catch(error => {
-  console.error('Could not load desktop files', error);
-  return [];
-});
-const mobile = window.matchMedia('(max-width: 768px)');
+const mobile = window.matchMedia(document.getElementById('mobileStyles').media);
+const library = loadLibrary(document.getElementById('mainContent').dataset.manifest)
+  .catch(error => {
+    console.error('Could not load desktop files', error);
+    return createLibrary([]);
+  });
 
-function setupLayout() {
+// Start the layout download alongside the manifest. Each UI mounts at most once.
+async function setupLayout() {
   if (mobile.matches) {
-    manifest.then(renderMobileFiles);
-    return;
+    const { setupMobile } = await import('./mobile.js');
+    setupMobile(await library);
+  } else {
+    const { setupDesktop } = await import('./desktop-files.js');
+    setupDesktop(await library, mobile);
   }
-
-  setupDock();
-  const addItems = setupSpotlight();
-  manifest.then(renderDesktop).then(addItems);
 }
 
-// CSS toggles visibility after both layouts have been initialized.
 mobile.addEventListener('change', setupLayout, { once: true });
 setupLayout();

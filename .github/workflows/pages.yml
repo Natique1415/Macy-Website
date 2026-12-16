@@ -26,6 +26,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm test
       - name: Validate sources, generate manifest and check asset paths
         run: npm run build
       - uses: actions/upload-pages-artifact@v4

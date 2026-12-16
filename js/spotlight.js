@@ -1,20 +1,12 @@
-export function setupSpotlight() {
+import { dockItems, searchItems } from './search.js';
+
+export function setupSpotlight(files, openItem, mobile) {
   const trigger = document.getElementById('spotlightTrigger');
   const overlay = document.getElementById('spotlightOverlay');
   const input = document.getElementById('spotlightInput');
   const resultsEl = document.getElementById('spotlightResults');
 
-  const items = Array.from(document.querySelectorAll('#mac-dock a'), link => {
-    const image = link.querySelector('img');
-    const name = image.dataset.searchName || image.alt;
-    return {
-      name,
-      description: link.protocol === 'mailto:' ? 'Compose email' : `Open ${name} profile`,
-      icon: image.src,
-      action: () => link.click()
-    };
-  });
-
+  const items = [...dockItems(), ...files];
   let filteredItems = items;
   let activeIndex = 0;
 
@@ -101,13 +93,7 @@ export function setupSpotlight() {
   }
 
   function filterResults() {
-    const query = input.value.trim().toLowerCase();
-
-    filteredItems = items.filter(function (item) {
-      return item.name.toLowerCase().includes(query)
-        || item.description.toLowerCase().includes(query)
-        || item.path?.toLowerCase().includes(query);
-    });
+    filteredItems = searchItems(items, input.value);
 
     activeIndex = filteredItems.length
       ? Math.max(0, Math.min(activeIndex, filteredItems.length - 1))
@@ -136,7 +122,8 @@ export function setupSpotlight() {
   function openResult(item) {
     if (!item) return;
 
-    item.action();
+    if (item.action) item.action();
+    else openItem(item);
     closeSpotlight();
   }
 
@@ -169,6 +156,7 @@ export function setupSpotlight() {
   });
 
   document.addEventListener('keydown', function (e) {
+    if (mobile.matches) return;
     const isShortcut = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
     const isOpen = overlay.classList.contains('visible');
 
@@ -201,8 +189,5 @@ export function setupSpotlight() {
     }
   });
 
-  return function addItems(entries) {
-    items.push(...entries);
-    filterResults();
-  };
+  mobile.addEventListener('change', closeSpotlight);
 }
