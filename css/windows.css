@@ -180,92 +180,29 @@
   flex-shrink: 0;
 }
 
-.traffic-lights {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.window-close {
+  /* Keep the click target above the resize handles without moving the dot. */
   position: relative;
   z-index: 5;
-}
-
-.tl {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: inline-block;
-  cursor: pointer;
-  position: relative;
-  margin: -5px;
-  transition: filter 0.15s ease;
-}
-
-.tl-red {
-  /* Keep the 12px dot centered while giving Close priority near the resize edges. */
+  display: grid;
+  place-items: center;
   width: 26px;
   height: 30px;
-  margin: -9px -7px;
+  margin-left: -7px;
   padding: 0;
   border: 0;
   border-radius: 5px;
-  z-index: 1;
-  background: radial-gradient(circle at center, #ff5f57 0 6px, transparent 6.5px);
+  background: transparent;
 }
 
-.tl-yellow {
-  background: radial-gradient(circle at center, #febc2e 0 6px, transparent 6.5px);
-  cursor: default;
-}
-
-.tl-green {
-  background: radial-gradient(circle at center, #28c840 0 6px, transparent 6.5px);
-  cursor: default;
-}
-
-.tl::before,
-.tl::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 6px;
-  height: 1.3px;
-  background: rgba(0, 0, 0, 0.58);
-  border-radius: 999px;
+.window-close path {
   opacity: 0;
   transition: opacity 0.12s ease;
 }
 
-.tl-red::before {
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.tl-red::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
-}
-
-.tl-yellow::before {
-  transform: translate(-50%, -50%);
-}
-
-.tl-yellow::after {
-  display: none;
-}
-
-.tl-green::before {
-  transform: translate(-50%, -50%);
-}
-
-.tl-green::after {
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.traffic-lights:hover .tl::before,
-.traffic-lights:hover .tl::after {
+.window-close:hover path,
+.window-close:focus-visible path {
   opacity: 1;
-}
-
-.tl-red:hover {
-  filter: brightness(1.2);
 }
 
 .window-title {

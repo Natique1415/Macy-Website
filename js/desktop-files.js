@@ -158,10 +158,7 @@ function createFolderWindow(folderName, files, folderPath) {
   const overlay = document.createElement('div');
   const windowEl = document.createElement('div');
   const titlebar = document.createElement('div');
-  const trafficLights = document.createElement('div');
   const close = document.createElement('button');
-  const minimize = document.createElement('span');
-  const zoom = document.createElement('span');
   const title = document.createElement('span');
   const locationBar = document.createElement('div');
   const body = document.createElement('div');
@@ -177,18 +174,20 @@ function createFolderWindow(folderName, files, folderPath) {
   });
 
   titlebar.className = 'window-titlebar';
-  trafficLights.className = 'traffic-lights';
-  close.className = 'tl tl-red';
+  close.className = 'window-close';
+  close.innerHTML = `
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <circle cx="6" cy="6" r="6" fill="#ff5f57"/>
+      <path d="M4 4L8 8M8 4L4 8" stroke="rgba(0,0,0,0.58)" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+  `;
   close.type = 'button';
   close.setAttribute('aria-label', `Close ${folderName}`);
-  minimize.className = 'tl tl-yellow';
-  zoom.className = 'tl tl-green';
   title.className = 'window-title';
   title.textContent = folderName;
 
-  trafficLights.append(close, minimize, zoom);
-  titlebar.append(trafficLights, title);
 
+  titlebar.append(close, title);
   locationBar.className = 'folder-location-bar';
   locationBar.textContent = getDisplayPath(folderPath, folderName);
 

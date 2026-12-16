@@ -23,7 +23,7 @@ function bringWindowToFront(windowEl, overlayEl) {
 }
 
 export function setupWindow({ windowEl, overlay: overlayEl }) {
-  const closeBtn = windowEl.querySelector('.tl-red');
+  const closeBtn = windowEl.querySelector('.window-close');
   const titlebar = windowEl.querySelector('.window-titlebar');
   const resizeHandles = windowEl.querySelectorAll('[data-resize-handle]');
   let activeResize = null;
@@ -71,7 +71,7 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
   }
 
   function startWindowDrag(e) {
-    if (e.button !== 0 || e.target.closest('.tl') || activeResize) return;
+    if (e.button !== 0 || closeBtn.contains(e.target) || activeResize) return;
 
     e.preventDefault();
     bringWindowToFront(windowEl, overlayEl);

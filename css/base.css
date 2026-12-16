@@ -49,7 +49,6 @@ button,
 .spotlight-trigger,
 .desktop-icon,
 .folder-file-row,
-.tl,
 .spotlight-result,
 .icon-item {
   cursor: url('../images/mac-cursor-pointer.png') 0 0, pointer !important;
@@ -57,9 +56,4 @@ button,
 
 .desktop-icon.dragging {
   cursor: url('../images/mac-cursor-pointer.png') 0 0, grabbing !important;
-}
-
-.tl-yellow,
-.tl-green {
-  cursor: url('../images/mac-cursor.png') 0 0, default !important;
 }
