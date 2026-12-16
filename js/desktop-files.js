@@ -159,7 +159,7 @@ function createFolderWindow(folderName, files, folderPath) {
   const windowEl = document.createElement('div');
   const titlebar = document.createElement('div');
   const trafficLights = document.createElement('div');
-  const close = document.createElement('span');
+  const close = document.createElement('button');
   const minimize = document.createElement('span');
   const zoom = document.createElement('span');
   const title = document.createElement('span');
@@ -179,6 +179,8 @@ function createFolderWindow(folderName, files, folderPath) {
   titlebar.className = 'window-titlebar';
   trafficLights.className = 'traffic-lights';
   close.className = 'tl tl-red';
+  close.type = 'button';
+  close.setAttribute('aria-label', `Close ${folderName}`);
   minimize.className = 'tl tl-yellow';
   zoom.className = 'tl tl-green';
   title.className = 'window-title';

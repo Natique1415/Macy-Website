@@ -200,6 +200,14 @@
 }
 
 .tl-red {
+  /* Keep the 12px dot centered while giving Close priority near the resize edges. */
+  width: 26px;
+  height: 30px;
+  margin: -9px -7px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  z-index: 1;
   background: radial-gradient(circle at center, #ff5f57 0 6px, transparent 6.5px);
 }
 
