@@ -1,0 +1,13 @@
+{
+  "name": "macy-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "css-tree": "^3.2.1",
+    "es-module-lexer": "^3.0.6",
+    "parse5": "^8.1.1"
+  }
+}

@@ -59,7 +59,8 @@ function createFileItem(file, folderName) {
   const name = file.name || file.path.split('/').pop();
   const extension = getFileExtension(name);
   const path = file.path || ['desktop-files', folderName, name].filter(Boolean).join('/');
-  const url = path.split('/').map(encodeURIComponent).join('/');
+  const url = path.split('/').map(encodeURIComponent).join('/') +
+    (file.version ? `?v=${file.version}` : '');
   return {
     name,
     url,
@@ -211,11 +212,11 @@ function createFolderWindow(folderName, files, folderPath) {
 
 
 export async function loadDesktop() {
-  const response = await fetch('manifest.json', { cache: 'no-store' });
+  const desktop = document.getElementById('mainContent');
+  const response = await fetch(desktop.dataset.manifest);
   if (!response.ok) throw new Error(`Manifest request failed (${response.status})`);
 
   const manifest = await response.json();
-  const desktop = document.getElementById('mainContent');
   const results = [];
 
   manifest.forEach((entry, index) => {
