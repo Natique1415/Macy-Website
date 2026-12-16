@@ -2,23 +2,29 @@ import { setupClock } from './time.js';
 import { setupBattery } from './battery.js';
 import { setupDock } from './dock.js';
 import { setupSpotlight } from './spotlight.js';
-import { loadDesktop } from './desktop-files.js';
+import { loadManifest, renderDesktop, renderMobileFiles } from './desktop-files.js';
 
 setupClock();
 setupBattery();
 
-const fileIcon = document.getElementById('fileIconTemplate');
-document.querySelector('.mobile-resume-icon').prepend(fileIcon.content.cloneNode(true));
-
-// Initialize desktop features once, including when a narrow viewport grows.
+// Share one manifest request across layouts, including when the viewport changes.
+const manifest = loadManifest().catch(error => {
+  console.error('Could not load desktop files', error);
+  return [];
+});
 const mobile = window.matchMedia('(max-width: 768px)');
-function setupDesktop() {
-  if (mobile.matches) return;
-  mobile.removeEventListener('change', setupDesktop);
+
+function setupLayout() {
+  if (mobile.matches) {
+    manifest.then(renderMobileFiles);
+    return;
+  }
+
   setupDock();
   const addItems = setupSpotlight();
-  loadDesktop().then(addItems).catch(error => console.error('Could not load desktop files', error));
+  manifest.then(renderDesktop).then(addItems);
 }
 
-mobile.addEventListener('change', setupDesktop);
-setupDesktop();
+// CSS toggles visibility after both layouts have been initialized.
+mobile.addEventListener('change', setupLayout, { once: true });
+setupLayout();

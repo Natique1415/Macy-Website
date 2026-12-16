@@ -13,7 +13,7 @@ Serve `dist/` over HTTP to preview the published version. The build replaces thi
 
 The build checks HTML parsing, CSS syntax and declarations, JavaScript syntax and local asset paths. It adds version parameters to local URLs so browsers request updated assets. External links are left unchanged.
 
-Add documents under `desktop-files/`. Top-level files and folders appear on the desktop. Open subfolders in the same window and use Back, Forward or the folder path to navigate. Spotlight searches names and paths at every depth. Hidden entries are excluded. To keep an empty folder in Git, add a .gitkeep file inside it. The mobile résumé link in `index.html` must match the résumé filename exactly. The build generates `dist/manifest.json` automatically.
+Add documents under `desktop-files/`. Top-level files and folders appear on the desktop. Open subfolders in the same window and use Back, Forward or the folder path to navigate. Spotlight searches names and paths at every depth. Hidden entries are excluded. To keep an empty folder in Git, add a .gitkeep file inside it. Mobile shows all top-level files using their exact names and versioned links. Files inside folders stay in the desktop view. The build generates `dist/manifest.json` automatically.
 
 ## Publish
 
