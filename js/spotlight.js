@@ -47,6 +47,18 @@ export function setupSpotlight() {
     }).join('');
   }
 
+  function selectResult(index) {
+    const previous = resultsEl.children[activeIndex];
+    previous?.classList.remove('active');
+    previous?.setAttribute('aria-selected', 'false');
+
+    activeIndex = index;
+    const current = resultsEl.children[index];
+    current.classList.add('active');
+    current.setAttribute('aria-selected', 'true');
+    return current;
+  }
+
   function getIconMarkup(item) {
     if (item.icon) {
       return `<img src="${escapeHtml(item.icon)}" alt="" />`;
@@ -83,6 +95,9 @@ export function setupSpotlight() {
         </button>
       `;
     }).join('');
+    if (overlay.classList.contains('visible')) {
+      resultsEl.children[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function filterResults() {
@@ -133,8 +148,7 @@ export function setupSpotlight() {
 
     const index = Number(result.dataset.index);
     if (index === activeIndex) return;
-    activeIndex = index;
-    renderResults();
+    selectResult(index);
   });
 
   resultsEl.addEventListener('click', function (e) {
@@ -168,17 +182,12 @@ export function setupSpotlight() {
       return;
     }
 
-    if (e.key === 'ArrowDown' && filteredItems.length) {
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && filteredItems.length) {
       e.preventDefault();
-      activeIndex = (activeIndex + 1) % filteredItems.length;
-      renderResults();
-      return;
-    }
-
-    if (e.key === 'ArrowUp' && filteredItems.length) {
-      e.preventDefault();
-      activeIndex = (activeIndex - 1 + filteredItems.length) % filteredItems.length;
-      renderResults();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      const count = filteredItems.length;
+      const next = (activeIndex + step + count) % count;
+      selectResult(next).scrollIntoView({ block: 'nearest' });
       return;
     }
 

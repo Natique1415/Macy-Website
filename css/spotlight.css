@@ -56,7 +56,9 @@
 }
 
 .spotlight-results {
-  max-height: 320px;
+  max-height: min(320px, 82vh - 90px);
+  overflow-y: auto;
+  scroll-padding-block: 8px;
   padding: 8px;
 }
 
