@@ -1,5 +1,5 @@
 import { createFileSvg, createFolderSvg } from '../js/file-icons.js';
-import { searchItems } from '../js/search.js';
+import { setupSpotlight } from './spotlight.js';
 
 function createTile(item, openFolder, preview = false) {
   const folder = item.iconType === 'folder';
@@ -37,7 +37,6 @@ function createTile(item, openFolder, preview = false) {
 export function setupMobile({ roots, items }, mobile) {
   const home = document.querySelector('.mobile-home');
   const grid = home.querySelector('.mobile-files');
-  const search = home.querySelector('.home-search');
   const panel = home.querySelector('.home-panel');
   const title = panel.querySelector('h2');
   const back = panel.querySelector('.panel-back');
@@ -49,22 +48,22 @@ export function setupMobile({ roots, items }, mobile) {
   const folders = new Map(items.filter(item => item.children).map(item => [item.path, item]));
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   let trail = [];
+  const spotlight = setupSpotlight({
+    home, grid, panel, input, list, roots, items, mobile,
+    open: () => openFolder(null),
+    createResult: item => createTile(item, openFolder)
+  });
 
   function renderItems() {
-    const folder = trail.at(-1).folder;
-    const query = input.value.trim();
-    const results = folder
-      ? folder.children.filter(item => item.name.toLowerCase().includes(query.toLowerCase()))
-      : query ? searchItems(items, query) : roots;
-    list.replaceChildren(...results.map(item => {
-      const tile = createTile(item, openFolder);
-      if (!folder && query) {
-        const path = document.createElement('small');
-        path.textContent = item.description;
-        tile.querySelector('.tile-label').append(path);
-      }
-      return tile;
-    }));
+    const folder = trail.at(-1)?.folder;
+    if (!folder) {
+      const total = spotlight.render();
+      count.textContent = `${total} ${total === 1 ? 'result' : 'results'}`;
+      return;
+    }
+    const query = input.value.trim().toLowerCase();
+    const results = folder.children.filter(item => item.name.toLowerCase().includes(query));
+    list.replaceChildren(...results.map(item => createTile(item, openFolder)));
     if (!results.length) {
       const empty = document.createElement('p');
       empty.textContent = query ? 'No matching files or folders' : 'This folder is empty';
@@ -78,15 +77,17 @@ export function setupMobile({ roots, items }, mobile) {
     const { folder, query, scroll } = trail.at(-1);
     const mode = !folder ? 'search' : folder.parent ? 'full' : 'grid';
     panel.dataset.mode = mode;
-    title.textContent = folder?.name ?? 'Search';
+    title.textContent = folder?.name ?? 'Spotlight';
+    done.textContent = folder ? 'Done' : 'Cancel';
     location.hidden = mode !== 'full';
     location.textContent = folder?.parent?.path.split('/').slice(1).join(' / ') ?? '';
     back.hidden = trail.length < 2;
     input.hidden = mode === 'grid';
-    input.placeholder = folder ? 'Search this folder' : 'Search files and folders';
+    input.placeholder = folder ? 'Search this folder' : 'Search files, folders and socials';
     input.setAttribute('aria-label', input.placeholder);
     input.value = query;
     renderItems();
+    spotlight.fitKeyboard();
     if (!panel.open) panel.showModal();
     if (folder) (back.hidden ? done : back).focus({ preventScroll: true });
     else input.focus({ preventScroll: true });
@@ -150,8 +151,6 @@ export function setupMobile({ roots, items }, mobile) {
   }
 
   grid.replaceChildren(...roots.map(item => createTile(item, openFolder, true)));
-  search.disabled = false;
-  search.addEventListener('click', () => openFolder(null));
   input.addEventListener('input', renderItems);
   back.addEventListener('click', () => history.back());
   done.addEventListener('click', dismiss);

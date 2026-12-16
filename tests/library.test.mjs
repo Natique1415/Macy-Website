@@ -33,3 +33,15 @@ test('nested items are searchable by path without becoming top-level icons', () 
   assert.equal(searchItems(items, 'work/b/notes')[0], second.children[0]);
   assert.equal(second.children[0].description, 'Work/B');
 });
+
+test('search handles accents, multiple terms, social aliases and folder ranking', () => {
+  const cv = { name: 'Résumé.pdf', path: 'desktop-files/Work/Résumé.pdf' };
+  const work = { name: 'Work' };
+  const social = { name: 'Twitter', alias: 'X' };
+  const items = [cv, work, social];
+  assert.deepEqual(searchItems(items, 'resume'), [cv]);
+  assert.deepEqual(searchItems(items, 'work   PDF'), [cv]);
+  assert.deepEqual(searchItems(items, 'x'), [social]);
+  assert.deepEqual(searchItems(items, 'work'), [work, cv]);
+  assert.deepEqual(searchItems(items, 'missing'), []);
+});

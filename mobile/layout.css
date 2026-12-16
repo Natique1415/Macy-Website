@@ -439,6 +439,95 @@ body {
   font-size: 23px;
 }
 
+/* Spotlight stays close to the top while the keyboard is open. */
+.home-panel[data-mode="search"] {
+  top: max(16px, env(safe-area-inset-top));
+  bottom: auto;
+  margin: 0 auto;
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - 16px);
+  padding: 10px 16px 8px;
+  color-scheme: dark;
+  background: linear-gradient(145deg, #282e39f5, #12151bf5);
+}
+
+[data-mode="search"] header {
+  grid-template-columns: 1fr auto;
+}
+
+[data-mode="search"] h2 {
+  grid-column: 1;
+  text-align: left;
+  font-size: 21px;
+  letter-spacing: -.03em;
+}
+
+[data-mode="search"] .panel-done {
+  min-width: 56px;
+}
+
+[data-mode="search"] input:focus {
+  outline: 2px solid #9cc7ff;
+  outline-offset: -2px;
+}
+
+[data-mode="search"] .panel-items {
+  text-align: left;
+  padding: 0;
+}
+
+[data-mode="search"] h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #bfd1e6;
+  margin: 16px 0 6px;
+}
+
+[data-mode="search"] .home-tile:focus-visible {
+  outline: 2px solid #9cc7ff;
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+[data-mode="search"] .home-tile:active {
+  background: #ffffff10;
+}
+
+[data-mode="search"] .panel-items p {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.social-result img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.spotlight-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.spotlight-shortcuts h3 {
+  grid-column: 1 / -1;
+}
+
+.spotlight-shortcuts .social-result {
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+  border: none;
+  background: #ffffff0d;
+  border-radius: 14px;
+}
+
+.spotlight-shortcuts .tile-label {
+  font-size: 12px;
+  text-align: center;
+}
+
 /* First visit only. The desktop video is never played on this layout. */
 .preloader {
   transition-duration: 0.25s;

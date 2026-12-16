@@ -116,7 +116,7 @@
         <h1 id="mobileName">Natique Ibrar Alam</h1>
       </header>
       <div class="mobile-files" aria-label="Home screen files"></div>
-      <button type="button" class="home-search" aria-haspopup="dialog" disabled>
+      <button type="button" class="home-search" aria-haspopup="dialog" aria-label="Search with Spotlight" disabled>
         <span>
           <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="8.5" cy="8.5" r="5.5"/>
@@ -132,7 +132,8 @@
           <button type="button" class="panel-done">Done</button>
         </header>
         <div class="panel-location" hidden></div>
-        <input type="search" placeholder="Search files and folders" aria-label="Search files and folders" autocomplete="off">
+        <input type="search" placeholder="Search files, folders and socials" aria-label="Search files, folders and socials"
+          autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
         <div class="panel-items"></div>
         <footer class="panel-count" aria-live="polite"></footer>
       </dialog>
