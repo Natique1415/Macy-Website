@@ -55,16 +55,15 @@ function createFileSvg(file) {
   return svg;
 }
 
-function createFileItem(file, folderName) {
-  const name = file.name || file.path.split('/').pop();
+function createFileItem({ name, path, version }, parent) {
   const extension = getFileExtension(name);
-  const path = file.path || ['desktop-files', folderName, name].filter(Boolean).join('/');
   const url = path.split('/').map(encodeURIComponent).join('/') +
-    (file.version ? `?v=${file.version}` : '');
+    (version ? `?v=${version}` : '');
   return {
     name,
+    path,
     url,
-    description: folderName || 'Open file',
+    description: parent?.path.slice('desktop-files/'.length) || 'Open file',
     iconType: 'file',
     extension,
     fileTypeClass: getFileTypeClass(extension),
@@ -72,41 +71,34 @@ function createFileItem(file, folderName) {
   };
 }
 
-function createFileRow(file) {
-  const row = document.createElement('div');
-  const fileIcon = document.createElement('span');
-  const name = document.createElement('span');
-  const openLink = document.createElement('a');
-
+function createRow(item, navigate) {
+  const isFolder = item.iconType === 'folder';
+  const row = document.createElement(isFolder ? 'button' : 'a');
   row.className = 'folder-file-row';
-  row.tabIndex = 0;
-  row.addEventListener('click', function (e) {
-    if (e.target.closest('a')) return;
+  row.setAttribute('aria-label', `Open ${item.name}`);
+  row.title = item.name;
 
-    file.action();
-  });
-  row.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (isFolder) {
+    row.type = 'button';
+    row.addEventListener('click', () => navigate(item));
+    row.append(createFolderSvg());
+  } else {
+    row.href = item.url;
+    row.target = '_blank';
+    row.rel = 'noopener';
+    const icon = document.createElement('span');
+    icon.className = `folder-file-icon ${item.fileTypeClass}`;
+    icon.textContent = item.extension;
+    row.append(icon);
+  }
 
-    e.preventDefault();
-    file.action();
-  });
-
-  fileIcon.className = `folder-file-icon ${file.fileTypeClass}`;
-  fileIcon.textContent = file.extension;
-
+  const name = document.createElement('span');
   name.className = 'folder-file-name';
-  name.textContent = file.name;
-
-  openLink.className = 'folder-file-open';
-  openLink.href = file.url;
-  openLink.target = '_blank';
-  openLink.rel = 'noopener';
-  openLink.textContent = 'Open';
-  openLink.setAttribute('aria-label', `Open ${file.name}`);
-
-  row.append(fileIcon, name, openLink);
-
+  name.textContent = item.name;
+  const label = document.createElement('span');
+  label.className = 'folder-file-open';
+  label.textContent = 'Open';
+  row.append(name, label);
   return row;
 }
 
@@ -148,13 +140,7 @@ function createDesktopIcon(item, index) {
   return icon;
 }
 
-function getDisplayPath(pathValue, fallbackName) {
-  const rawPath = pathValue || `Desktop/${fallbackName}`;
-
-  return String(rawPath).split('/').filter(Boolean).join(' / ');
-}
-
-function createFolderWindow(folderName, files, folderPath) {
+function createFolderWindow() {
   const overlay = document.createElement('div');
   const windowEl = document.createElement('div');
   const titlebar = document.createElement('div');
@@ -182,35 +168,100 @@ function createFolderWindow(folderName, files, folderPath) {
     </svg>
   `;
   close.type = 'button';
-  close.setAttribute('aria-label', `Close ${folderName}`);
   title.className = 'window-title';
-  title.textContent = folderName;
-
-
+  title.setAttribute('aria-live', 'polite');
   titlebar.append(close, title);
+
   locationBar.className = 'folder-location-bar';
-  locationBar.textContent = getDisplayPath(folderPath, folderName);
+  const back = navigationButton('‹', 'Back', () => show(history[--position]));
+  const forward = navigationButton('›', 'Forward', () => show(history[++position]));
+  const breadcrumbs = document.createElement('nav');
+  breadcrumbs.className = 'folder-breadcrumbs';
+  breadcrumbs.setAttribute('aria-label', 'Folder path');
+  locationBar.append(back, forward, breadcrumbs);
 
   body.className = 'window-body folder-window-body';
   list.className = 'folder-file-list';
-
-  if (files.length) {
-    files.forEach(function (file) {
-      list.appendChild(createFileRow(file));
-    });
-  } else {
-    const empty = document.createElement('div');
-    empty.className = 'folder-empty-state';
-    empty.textContent = 'No files in this folder';
-    list.appendChild(empty);
-  }
-
+  list.tabIndex = -1;
   body.appendChild(list);
   windowEl.append(titlebar, locationBar, body);
 
-  return { overlay, windowEl };
+  const openWindow = setupWindow({ overlay, windowEl });
+  const history = [];
+  let position = -1;
+
+  function navigationButton(text, label, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = text;
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  function show(folder) {
+    title.textContent = folder.name;
+    close.setAttribute('aria-label', `Close ${folder.name}`);
+    back.disabled = position === 0;
+    forward.disabled = position === history.length - 1;
+
+    const trail = [];
+    for (let node = folder; node; node = node.parent) trail.unshift(node);
+    breadcrumbs.replaceChildren(navigationButton('Desktop', 'Return to desktop', () => close.click()));
+    for (const node of trail) {
+      breadcrumbs.append(' / ');
+      if (node === folder) breadcrumbs.append(node.name);
+      else breadcrumbs.append(navigationButton(node.name, node.name, () => navigate(node)));
+    }
+    breadcrumbs.scrollLeft = breadcrumbs.scrollWidth;
+
+    list.replaceChildren(...folder.children.map(item => createRow(item, navigate)));
+    if (!folder.children.length) {
+      const empty = document.createElement('div');
+      empty.className = 'folder-empty-state';
+      empty.textContent = 'This folder is empty';
+      list.append(empty);
+    }
+    body.scrollTop = 0;
+    list.focus({ preventScroll: true });
+  }
+
+  function navigate(folder) {
+    history.splice(position + 1);
+    position = history.push(folder) - 1;
+    show(folder);
+  }
+
+  function open(folder) {
+    history.length = 0;
+    position = -1;
+    openWindow();
+    navigate(folder);
+  }
+
+  return { overlay, windowEl, open };
 }
 
+// The desktop, folder rows and Spotlight share the same items and file URLs.
+function indexEntry(entry, parent, folderWindow, results) {
+  if (entry.type !== 'folder') {
+    const file = createFileItem(entry, parent);
+    results.push(file);
+    return file;
+  }
+
+  const folder = {
+    name: entry.name,
+    path: entry.path,
+    parent,
+    description: parent?.path.slice('desktop-files/'.length) || 'Open folder',
+    iconType: 'folder',
+    action: () => folderWindow.open(folder)
+  };
+  results.push(folder);
+  folder.children = entry.children.map(child => indexEntry(child, folder, folderWindow, results));
+  return folder;
+}
 
 export async function loadDesktop() {
   const desktop = document.getElementById('mainContent');
@@ -219,29 +270,14 @@ export async function loadDesktop() {
 
   const manifest = await response.json();
   const results = [];
-
   manifest.forEach((entry, index) => {
-    let item;
-    if (entry.type === 'folder') {
-      const files = entry.files.map(file => createFileItem(file, entry.name));
-      const folder = createFolderWindow(entry.name, files, entry.path);
-      desktop.append(folder.overlay, folder.windowEl);
-      item = {
-        name: entry.name,
-        description: 'Open folder',
-        iconType: 'folder',
-        action: setupWindow(folder)
-      };
-      results.push(item, ...files);
-    } else {
-      item = createFileItem(entry);
-      results.push(item);
-    }
+    const folderWindow = entry.type === 'folder' ? createFolderWindow() : null;
+    if (folderWindow) desktop.append(folderWindow.overlay, folderWindow.windowEl);
 
+    const item = indexEntry(entry, null, folderWindow, results);
     const icon = createDesktopIcon(item, index);
     desktop.append(icon);
     setupDesktopIcon(icon, item.action);
   });
-
   return results;
 }

@@ -13,7 +13,9 @@ const files = new Map();
 const hash = data => createHash('sha256').update(data).digest('hex').slice(0, 12);
 
 function add(path, data = readFileSync(path)) {
-  files.set(path, { data, hash: hash(data) });
+  const version = hash(data);
+  files.set(path, { data, hash: version });
+  return version;
 }
 
 function collect(dir) {
@@ -29,7 +31,7 @@ function collect(dir) {
 // Publish only site assets. Map lookups enforce exact case even on Windows.
 add('index.html');
 add('boot-up-video.mp4');
-for (const dir of ['css', 'js', 'fonts', 'icons', 'images', 'desktop-files']) collect(dir);
+for (const dir of ['css', 'js', 'fonts', 'icons', 'images']) collect(dir);
 
 const html = parse(files.get('index.html').data.toString(), {
   onParseError(error) {
@@ -63,7 +65,7 @@ for (const [path, { data }] of files) {
 }
 console.log(`Validated index.html, ${styles.size} stylesheets and ${scripts.size} scripts.`);
 
-const manifest = generateManifest(files);
+const manifest = generateManifest(add);
 add('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 
 // Version the entire module graph together, including imports of unchanged parents.

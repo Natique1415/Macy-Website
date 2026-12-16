@@ -105,7 +105,8 @@ export function setupSpotlight() {
 
     filteredItems = items.filter(function (item) {
       return item.name.toLowerCase().includes(query)
-        || item.description.toLowerCase().includes(query);
+        || item.description.toLowerCase().includes(query)
+        || item.path?.toLowerCase().includes(query);
     });
 
     activeIndex = filteredItems.length
@@ -140,7 +141,10 @@ export function setupSpotlight() {
   }
 
   trigger.addEventListener('click', openSpotlight);
-  input.addEventListener('input', filterResults);
+  input.addEventListener('input', () => {
+    activeIndex = 0;
+    filterResults();
+  });
 
   resultsEl.addEventListener('mousemove', function (e) {
     const result = e.target.closest('.spotlight-result');
