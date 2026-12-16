@@ -9,6 +9,7 @@
   "devDependencies": {
     "css-tree": "^3.2.1",
     "es-module-lexer": "^3.0.6",
-    "parse5": "^8.1.1"
+    "parse5": "^8.1.1",
+    "sharp": "^0.35.6"
   }
 }

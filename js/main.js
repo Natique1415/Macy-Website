@@ -15,7 +15,7 @@ const library = loadLibrary(document.getElementById('mainContent').dataset.manif
 // Start the layout download alongside the manifest. Each UI mounts at most once.
 async function setupLayout() {
   if (mobile.matches) {
-    const { setupMobile } = await import('./mobile.js');
+    const { setupMobile } = await import('../mobile/home.js');
     setupMobile(await library);
   } else {
     const { setupDesktop } = await import('./desktop-files.js');

@@ -1,4 +1,4 @@
-import { createFileSvg } from './file-icons.js';
+import { createFileSvg } from '../js/file-icons.js';
 
 export function setupMobile({ roots }) {
   const container = document.querySelector('.mobile-files');

@@ -57,25 +57,6 @@
   }
 }
 
-/* Loading fallback */
-.loading-fallback {
-  display: none;
-  text-align: center;
-  color: white;
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-}
-
-.loading-fallback h2 {
-  font-size: 24px;
-  font-weight: 600;
-  margin-bottom: 10px;
-}
-
-.loading-fallback p {
-  font-size: 14px;
-  opacity: 0.7;
-}
-
 /* Main content initially hidden */
 .main-content {
   position: relative;

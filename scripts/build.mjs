@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path/posix';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import * as css from 'css-tree';
 import { init, parse as parseImports } from 'es-module-lexer';
 import { parse, serialize } from 'parse5';
@@ -31,7 +32,15 @@ function collect(dir) {
 // Publish only site assets. Map lookups enforce exact case even on Windows.
 add('index.html');
 add('boot-up-video.mp4');
-for (const dir of ['css', 'js', 'fonts', 'icons', 'images']) collect(dir);
+for (const dir of ['css', 'js', 'fonts', 'icons', 'images', 'mobile']) collect(dir);
+
+// The portrait asset is generated only in dist, from the original desktop WebP.
+const portrait = await sharp(files.get('images/bg.webp').data)
+  .resize(1080, 1920, { fit: 'cover', position: 'centre' })
+  .webp({ quality: 85 })
+  .toBuffer();
+add('mobile/wallpaper.webp', portrait);
+console.log(`Portrait wallpaper: ${Math.round(portrait.length / 1024)} KiB`);
 
 const html = parse(files.get('index.html').data.toString(), {
   onParseError(error) {
@@ -42,11 +51,11 @@ const styles = new Map();
 const scripts = new Map();
 await init;
 for (const [path, { data }] of files) {
-  if (path.startsWith('js/') && path.endsWith('.js')) {
+  if (!path.startsWith('desktop-files/') && path.endsWith('.js')) {
     execFileSync(process.execPath, ['--check', path], { stdio: 'inherit' });
     scripts.set(path, parseImports(data.toString())[0]);
   }
-  if (path.startsWith('css/') && path.endsWith('.css')) {
+  if (!path.startsWith('desktop-files/') && path.endsWith('.css')) {
     const ast = css.parse(data.toString(), {
       positions: true,
       filename: path,
@@ -86,7 +95,7 @@ function assetUrl(source, value) {
 
 function updateHtml(node) {
   for (const attr of node.attrs ?? []) {
-    if (['src', 'href', 'data-manifest'].includes(attr.name) || (node.tagName === 'object' && attr.name === 'data')) {
+    if (['src', 'href', 'data-manifest', 'data-src'].includes(attr.name) || (node.tagName === 'object' && attr.name === 'data')) {
       attr.value = assetUrl('index.html', attr.value);
     }
   }

@@ -1,6 +1,13 @@
 /* The media condition on this stylesheet also drives layout selection in main.js. */
+body {
+  background-image: url('./wallpaper.webp');
+  background-attachment: scroll;
+  height: 100dvh;
+}
+
 .main-content {
   height: 100dvh;
+  transition-duration: 0.25s;
 }
 
 .status-bar {
@@ -160,5 +167,55 @@
   .social-icon {
     width: 30px;
     height: 30px;
+  }
+}
+
+/* First visit only. The desktop video is never played on this layout. */
+.preloader {
+  transition-duration: 0.25s;
+  background: radial-gradient(ellipse at center, #10151e, #000 65%);
+}
+
+.boot-video {
+  display: none;
+}
+
+.boot-mark {
+  width: clamp(96px, 28vw, 132px);
+}
+
+.boot-mark svg {
+  display: block;
+  width: 100%;
+}
+
+.boot-mark .initial {
+  stroke-dasharray: 1;
+}
+
+.boot-mark .spark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.skip-button {
+  animation: none;
+  opacity: 1;
+  right: 18px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  border-radius: 24px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-name,
+  .mobile-files a {
+    animation: none;
+    opacity: 1;
+  }
+
+  .main-content {
+    transition: none;
   }
 }
