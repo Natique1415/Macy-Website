@@ -37,7 +37,7 @@
   color: white;
   padding: 8px 16px;
   border-radius: 20px;
-  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -62,7 +62,7 @@
   display: none;
   text-align: center;
   color: white;
-  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
 .loading-fallback h2 {

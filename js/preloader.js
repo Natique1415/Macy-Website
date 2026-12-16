@@ -8,7 +8,7 @@ function hasVisited() {
   }
 }
 
-export function setupBoot() {
+function setupBoot() {
   const preloader = document.getElementById('preloader');
   const content = document.getElementById('mainContent');
   const video = document.getElementById('bootVideo');
@@ -27,13 +27,13 @@ export function setupBoot() {
     repaintDock();
   }
 
-  if (hasVisited()) {
+  if (hasVisited() || navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     reveal();
     return;
   }
 
   let finished = false;
-  const fallback = setTimeout(finish, 4000);
+  let fallback = setTimeout(finish, 4000);
 
   function finish() {
     if (finished) return;
@@ -57,6 +57,12 @@ export function setupBoot() {
   preloader.addEventListener('click', finish);
   video.addEventListener('ended', finish);
   video.addEventListener('error', finish);
-  video.addEventListener('playing', () => clearTimeout(fallback));
+  // Allow the 3.51s clip to finish, but don't strand visitors if playback stalls.
+  video.addEventListener('playing', () => {
+    clearTimeout(fallback);
+    fallback = setTimeout(finish, 6000);
+  }, { once: true });
   video.play().catch(finish);
 }
+
+setupBoot();

@@ -46,7 +46,7 @@
   outline: 0;
   background: transparent;
   color: rgba(255, 255, 255, 0.96);
-  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-size: 16px;
   font-weight: 500;
 }
@@ -74,7 +74,7 @@
   color: white;
   cursor: pointer;
   text-align: left;
-  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   transition: background 0.12s ease;
 }
 

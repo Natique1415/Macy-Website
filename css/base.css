@@ -1,6 +1,3 @@
-/* Apple style fonts - Local fonts with fallbacks */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 /* Local SF Pro Display fonts */
 @font-face {
   font-family: "SF Pro Display";
@@ -24,9 +21,9 @@
 body {
   margin: 0;
   padding: 0;
-  background: url('../images/bg.jpg') no-repeat center center fixed;
+  background: #000 url('../images/bg.webp') no-repeat center center fixed;
   background-size: cover;
-  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   color: white;
   height: 100vh;
   /* prevents scrolling, comment it out if otherwise required */

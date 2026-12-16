@@ -1,11 +1,9 @@
-import { setupBoot } from './preloader.js';
 import { setupClock } from './time.js';
 import { setupBattery } from './battery.js';
 import { setupDock } from './dock.js';
 import { setupSpotlight } from './spotlight.js';
 import { loadDesktop } from './desktop-files.js';
 
-setupBoot();
 setupClock();
 setupBattery();
 
