@@ -24,6 +24,7 @@ export function setupClock() {
     const text = getGreeting(now.getHours());
     for (const greeting of greetings) greeting.textContent = text;
     clock.textContent = getFormattedTime(now);
+    clock.setAttribute('aria-label', now.toLocaleDateString('en-US', { dateStyle: 'full' }));
     setTimeout(update, 60000 - (now.getTime() % 60000));
   }
 

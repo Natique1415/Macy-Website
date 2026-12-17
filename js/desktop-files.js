@@ -1,3 +1,4 @@
+import { setupMenuBar } from './menu-bar.js';
 import { setupWindow, setupDesktopIcon } from './windows.js';
 import { createFileSvg, createFolderSvg } from './file-icons.js';
 import { setupDock } from './dock.js';
@@ -202,6 +203,7 @@ export function setupDesktop({ roots, items }, mobile) {
     windows.get(root).open(item);
   }
 
+  setupMenuBar(mobile);
   setupDock(mobile);
   setupSpotlight(items, openItem, mobile);
   roots.forEach((item, index) => {

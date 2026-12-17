@@ -16,9 +16,16 @@ export async function setupBattery() {
 
   try {
     const battery = await navigator.getBattery();
-    const update = () => setBatteryLevel(battery.level);
+    const item = document.querySelector('.menu-battery');
+    function update() {
+      setBatteryLevel(battery.level);
+      const percent = Math.round(battery.level * 100);
+      const state = battery.charging ? (percent === 100 ? 'Full' : 'Charging') : 'On battery';
+      item.setAttribute('aria-label', `Battery ${percent}% · ${state}`);
+    }
     update();
     battery.addEventListener('levelchange', update);
+    battery.addEventListener('chargingchange', update);
   } catch {
     setBatteryLevel(0.75);
   }
