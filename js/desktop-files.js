@@ -202,7 +202,7 @@ export function setupDesktop({ roots, items }, mobile) {
     windows.get(root).open(item);
   }
 
-  setupDock();
+  setupDock(mobile);
   setupSpotlight(items, openItem, mobile);
   roots.forEach((item, index) => {
     const icon = createDesktopIcon(item, index);
