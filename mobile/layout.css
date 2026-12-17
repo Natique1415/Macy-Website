@@ -182,7 +182,14 @@ body {
   box-sizing: border-box;
   justify-content: space-evenly;
   gap: 0;
-  padding: 12px 0;
+  padding: 13px 1px;
+}
+
+.dock-label {
+  display: none;
+}
+
+.dock-glass {
   border-radius: 30px;
   background: linear-gradient(150deg, #ffffff42, #ffffff1c);
   border-color: #ffffff52;
