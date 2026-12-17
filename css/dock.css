@@ -40,6 +40,10 @@
     0 8px 24px #0004;
 }
 
+.dock-refractive {
+  backdrop-filter: url(#dock-lens) blur(0.65px) brightness(1.45) contrast(1.08);
+}
+
 .dock-label {
   position: absolute;
   bottom: 100%;

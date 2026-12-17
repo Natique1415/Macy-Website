@@ -1,3 +1,5 @@
+import { setupDockLens } from './dock-lens.js';
+
 const magnification = 0.65;
 const radius = 2.6; // Icon widths on either side of the pointer.
 const frequency = 30;
@@ -5,6 +7,7 @@ const frequency = 30;
 export function setupDock(mobile) {
   const dock = document.getElementById('mac-dock');
   const glass = dock.querySelector('.dock-glass');
+  setupDockLens(glass);
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const icons = Array.from(dock.querySelectorAll('.icon-item'), element => {
     const label = document.createElement('span');

@@ -80,6 +80,15 @@
       </div>
     </div>
 
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="dock-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage x="0" y="0" preserveAspectRatio="none" result="lensMap"/>
+          <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+    </svg>
+
     <!-- Icons Section-->
     <div class="bottom-icons">
       <div class="icon-group" id="mac-dock">
