@@ -28,12 +28,16 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(24px) contrast(1.05) brightness(1.0) saturate(1.01);
-  -webkit-backdrop-filter: blur(24px) contrast(1.05) brightness(1.0) saturate(1.01);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background:
+    url('../images/dock-rim.svg') center / 100% 100% no-repeat,
+    linear-gradient(155deg, #ffffff29, #ffffff11 48%, #ffffff1e);
+  -webkit-backdrop-filter: blur(1px) brightness(1.45) contrast(1.08);
+  backdrop-filter: blur(1px) brightness(1.45) contrast(1.08);
   border-radius: 23px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    inset 0 2px 4px #ffffff20,
+    inset 0 -3px 7px #0003,
+    0 8px 24px #0004;
 }
 
 .dock-label {
