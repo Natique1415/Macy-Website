@@ -12,13 +12,31 @@ export function setupDock(mobile) {
     label.setAttribute('aria-hidden', 'true');
     label.textContent = element.querySelector('img').alt;
     element.append(label);
-    return { element, label, growth: 0, velocity: 0, target: 0 };
+
+    // Animate the artwork independently so the link's hit area stays put.
+    const tile = element.querySelector('.dock-tile');
+    let bounce;
+    element.querySelector('a').addEventListener('click', event => {
+      if (mobile.matches || !motion.matches || event.pointerType === 'touch') return;
+      bounce?.cancel();
+      bounce = tile.animate([
+        { transform: 'scale(0.94)', easing: 'ease-out' },
+        { transform: 'translateY(-4px)', offset: 0.34, easing: 'ease-in' },
+        { transform: 'scale(1.02, 0.97)', offset: 0.68, easing: 'ease-out' },
+        { transform: 'none' }
+      ], 320);
+    });
+    return { element, label, cancelBounce: () => bounce?.cancel(), growth: 0, velocity: 0, target: 0 };
   });
   let iconWidth = 0;
+  let dockWidth = 0;
+  let pointerX = null;
+  let targetsChanged = false;
   let frame = 0;
   let lastTime = 0;
 
   function animate(time) {
+    if (targetsChanged) updateTargets();
     const dt = Math.max(0, (time - lastTime) / 1000);
     lastTime = time;
     const decay = Math.exp(-frequency * dt);
@@ -41,9 +59,12 @@ export function setupDock(mobile) {
     }
 
     // Follow the outside edges without changing the dock's pointer coordinates.
-    const extension = icon => -iconWidth * (total + icon.growth) / 4;
-    glass.style.left = extension(icons[0]) + 'px';
-    glass.style.right = extension(icons.at(-1)) + 'px';
+    const extraLeft = iconWidth * (total + icons[0].growth) / 4;
+    const extraRight = iconWidth * (total + icons.at(-1).growth) / 4;
+    const shiftX = (extraRight - extraLeft) / 2;
+    glass.style.transform = total
+      ? `translateX(${shiftX}px) scaleX(${1 + (extraLeft + extraRight) / dockWidth})`
+      : '';
 
     let left = 0;
     for (const { element, label, growth } of icons) {
@@ -59,16 +80,28 @@ export function setupDock(mobile) {
     frame = moving ? requestAnimationFrame(animate) : 0;
   }
 
-  function aim(clientX = null) {
-    // Use untransformed positions so moving icons never feed back into the curve.
-    iconWidth = icons[0].element.offsetWidth;
-    const x = clientX === null ? null : clientX - dock.getBoundingClientRect().left - dock.clientLeft;
+  // Read resting positions once per layout, before any frame writes.
+  function updateTargets() {
+    targetsChanged = false;
+    if (pointerX !== null && !dockWidth) {
+      const rect = dock.getBoundingClientRect();
+      dockWidth = rect.width;
+      iconWidth = icons[0].element.offsetWidth;
+      for (const icon of icons) {
+        icon.center = rect.left + icon.element.offsetLeft + iconWidth / 2;
+      }
+    }
     for (const icon of icons) {
-      const { offsetLeft, offsetWidth } = icon.element;
-      const distance = Math.abs(x - offsetLeft - offsetWidth / 2);
-      const t = x === null || !offsetWidth ? 1 : Math.min(1, distance / (radius * offsetWidth));
+      const t = pointerX === null || !iconWidth ? 1
+        : Math.min(1, Math.abs(pointerX - icon.center) / (radius * iconWidth));
       icon.target = magnification * (1 + Math.cos(Math.PI * t)) / 2;
     }
+  }
+
+  function aim(clientX = null) {
+    if (clientX === pointerX) return;
+    pointerX = clientX;
+    targetsChanged = true;
     if (!frame) {
       lastTime = performance.now();
       frame = requestAnimationFrame(animate);
@@ -78,8 +111,12 @@ export function setupDock(mobile) {
   function reset() {
     cancelAnimationFrame(frame);
     frame = 0;
-    glass.style.left = glass.style.right = '';
+    pointerX = null;
+    targetsChanged = false;
+    dockWidth = 0;
+    glass.style.transform = '';
     for (const icon of icons) {
+      icon.cancelBounce();
       icon.growth = icon.velocity = icon.target = 0;
       icon.element.style.transform = '';
       icon.label.style.transform = '';
@@ -94,5 +131,6 @@ export function setupDock(mobile) {
   });
   mobile.addEventListener('change', reset);
   motion.addEventListener('change', reset);
-  window.addEventListener('blur', reset);
+  window.addEventListener('resize', reset);
+  window.addEventListener('blur', () => aim());
 }

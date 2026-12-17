@@ -90,15 +90,22 @@
   align-items: center;
   justify-content: center;
   transform-origin: center bottom;
-  will-change: transform;
   position: relative;
 }
 
 .icon-item a {
-  display: grid;
-  place-items: center;
   width: 48px;
   aspect-ratio: 1;
+  border-radius: 24%;
+}
+
+.dock-tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform-origin: center bottom;
   border-radius: 24%;
   background: white;
   overflow: hidden;
@@ -111,11 +118,11 @@
   object-fit: contain;
 }
 
-.icon-item a[href*="github.com"] {
+.icon-item a[href*="github.com"] .dock-tile {
   background: linear-gradient(#353941, #15171b);
 }
 
-.icon-item a[href*="linkedin.com"] {
+.icon-item a[href*="linkedin.com"] .dock-tile {
   background: linear-gradient(#149ade, #0066aa);
 }
 
@@ -130,6 +137,8 @@
   background: #000;
 }
 
-.icon-item a:active {
-  transform: scale(0.95);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .icon-item a:active .dock-tile {
+    transform: scale(0.94);
+  }
 }
