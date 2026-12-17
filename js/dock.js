@@ -8,6 +8,9 @@ export function setupDock(mobile) {
   const dock = document.getElementById('mac-dock');
   const glass = dock.querySelector('.dock-glass');
   setupDockLens(glass);
+  const light = document.createElement('span');
+  light.className = 'dock-light';
+  glass.append(light);
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const icons = Array.from(dock.querySelectorAll('.icon-item'), element => {
     const label = document.createElement('span');
@@ -32,8 +35,9 @@ export function setupDock(mobile) {
     return { element, label, cancelBounce: () => bounce?.cancel(), growth: 0, velocity: 0, target: 0 };
   });
   let iconWidth = 0;
-  let dockWidth = 0;
+  let bounds;
   let pointerX = null;
+  let pointerY = null;
   let targetsChanged = false;
   let frame = 0;
   let lastTime = 0;
@@ -65,9 +69,16 @@ export function setupDock(mobile) {
     const extraLeft = iconWidth * (total + icons[0].growth) / 4;
     const extraRight = iconWidth * (total + icons.at(-1).growth) / 4;
     const shiftX = (extraRight - extraLeft) / 2;
+    const scaleX = total ? 1 + (extraLeft + extraRight) / bounds.width : 1;
     glass.style.transform = total
-      ? `translateX(${shiftX}px) scaleX(${1 + (extraLeft + extraRight) / dockWidth})`
+      ? `translateX(${shiftX}px) scaleX(${scaleX})`
       : '';
+
+    // Undo the glass expansion to keep the reflection underneath the pointer.
+    if (pointerX !== null) {
+      const x = (pointerX - bounds.left + extraLeft) / scaleX;
+      light.style.transform = `translateX(${x}px) translateX(-50%)`;
+    }
 
     let left = 0;
     for (const { element, label, growth } of icons) {
@@ -86,14 +97,18 @@ export function setupDock(mobile) {
   // Read resting positions once per layout, before any frame writes.
   function updateTargets() {
     targetsChanged = false;
-    if (pointerX !== null && !dockWidth) {
-      const rect = dock.getBoundingClientRect();
-      dockWidth = rect.width;
+    if (pointerX !== null && !bounds) {
+      bounds = dock.getBoundingClientRect();
       iconWidth = icons[0].element.offsetWidth;
       for (const icon of icons) {
-        icon.center = rect.left + icon.element.offsetLeft + iconWidth / 2;
+        icon.center = bounds.left + icon.element.offsetLeft + iconWidth / 2;
       }
     }
+    if (pointerY !== null) {
+      const y = Math.max(0, Math.min(bounds.height, pointerY - bounds.top));
+      light.style.backgroundPositionY = `${y - bounds.height}px`;
+    }
+    light.style.opacity = pointerX === null ? '0' : '1';
     for (const icon of icons) {
       const t = pointerX === null || !iconWidth ? 1
         : Math.min(1, Math.abs(pointerX - icon.center) / (radius * iconWidth));
@@ -101,9 +116,10 @@ export function setupDock(mobile) {
     }
   }
 
-  function aim(clientX = null) {
-    if (clientX === pointerX) return;
+  function aim(clientX = null, clientY = null) {
+    if (clientX === pointerX && clientY === pointerY) return;
     pointerX = clientX;
+    pointerY = clientY;
     targetsChanged = true;
     if (!frame) {
       lastTime = performance.now();
@@ -115,8 +131,10 @@ export function setupDock(mobile) {
     cancelAnimationFrame(frame);
     frame = 0;
     pointerX = null;
+    pointerY = null;
+    light.style.opacity = '0';
     targetsChanged = false;
-    dockWidth = 0;
+    bounds = null;
     glass.style.transform = '';
     for (const icon of icons) {
       icon.cancelBounce();
@@ -127,7 +145,7 @@ export function setupDock(mobile) {
   }
 
   dock.addEventListener('pointermove', event => {
-    if (!mobile.matches && motion.matches && event.pointerType !== 'touch') aim(event.clientX);
+    if (!mobile.matches && motion.matches && event.pointerType !== 'touch') aim(event.clientX, event.clientY);
   });
   dock.addEventListener('pointerleave', () => {
     if (!mobile.matches && motion.matches) aim();

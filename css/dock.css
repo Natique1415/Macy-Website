@@ -28,11 +28,12 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  overflow: hidden;
   background:
     url('../images/dock-rim.svg') center / 100% 100% no-repeat,
-    linear-gradient(155deg, #ffffff29, #ffffff11 48%, #ffffff1e);
-  -webkit-backdrop-filter: blur(1px) brightness(1.45) contrast(1.08);
-  backdrop-filter: blur(1px) brightness(1.45) contrast(1.08);
+    linear-gradient(155deg, #ffffff2b, #ffffff14 48%, #ffffff21);
+  -webkit-backdrop-filter: blur(1px) saturate(1.08);
+  backdrop-filter: blur(1px) saturate(1.08);
   border-radius: 23px;
   box-shadow:
     inset 0 2px 4px #ffffff20,
@@ -41,7 +42,26 @@
 }
 
 .dock-refractive {
-  backdrop-filter: url(#dock-lens) blur(0.65px) brightness(1.45) contrast(1.08);
+  backdrop-filter: url(#dock-lens) blur(0.65px) saturate(1.08);
+}
+
+.dock-light {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 196px;
+  opacity: 0;
+  background: radial-gradient(ellipse closest-side, #ffffff30, transparent) center / 100% 200% no-repeat;
+}
+
+/* The edge reflections stay on the rim as the soft highlight moves vertically. */
+.dock-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 86px 2px at top, #ffffffca, transparent),
+    radial-gradient(ellipse 94px 13px at top, #ffffff36, transparent),
+    radial-gradient(ellipse 78px 3px at bottom, #ffffff78, transparent);
 }
 
 .dock-label {
@@ -73,6 +93,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .dock-light {
+    transition: opacity 160ms ease-out;
+  }
+
   .dock-label {
     transition: opacity 100ms ease;
   }
