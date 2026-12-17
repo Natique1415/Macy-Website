@@ -1,9 +1,9 @@
-function getGreeting(hour) {
+function getPeriod(hour) {
   return hour < 12
-    ? 'Good Morning'
+    ? 'Morning'
     : hour < 17
-      ? 'Good Afternoon'
-      : 'Good Evening';
+      ? 'Afternoon'
+      : 'Evening';
 }
 
 function getFormattedTime(now) {
@@ -17,12 +17,18 @@ function getFormattedTime(now) {
 
 export function setupClock() {
   const greetings = document.querySelectorAll('.greeting-text');
+  const icon = document.querySelector('.greeting-icon use');
   const clock = document.getElementById('menuClock');
+  let currentPeriod;
 
   function update() {
     const now = new Date();
-    const text = getGreeting(now.getHours());
-    for (const greeting of greetings) greeting.textContent = text;
+    const period = getPeriod(now.getHours());
+    if (period !== currentPeriod) {
+      currentPeriod = period;
+      icon.setAttribute('href', `#greeting-${period}`);
+      for (const greeting of greetings) greeting.textContent = `Good ${period}`;
+    }
     clock.textContent = getFormattedTime(now);
     clock.setAttribute('aria-label', now.toLocaleDateString('en-US', { dateStyle: 'full' }));
     setTimeout(update, 60000 - (now.getTime() % 60000));

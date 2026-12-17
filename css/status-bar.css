@@ -21,6 +21,11 @@
 .left-content {
   display: flex;
   align-items: center;
+  gap: 7px;
+}
+
+.greeting-icon {
+  color: #b9d8ff;
 }
 
 .right-content {
