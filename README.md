@@ -16,6 +16,14 @@ The build checks HTML parsing, CSS syntax and declarations, JavaScript syntax an
 
 Add documents under `desktop-files/`. Top-level files and folders appear on the desktop. Open subfolders in the same window and use Back, Forward or the folder path to navigate. Spotlight searches names and paths at every depth. Hidden entries are excluded. To keep an empty folder in Git, add a .gitkeep file inside it. Mobile shows all top-level files using their exact names and versioned links. Tap a folder to expand it, then open nested folders full screen. Tap Search or swipe down on the home screen to search files, folders and social links. The build generates `dist/manifest.json` automatically.
 
+## Contact form
+
+Mail in the dock and Spotlight opens the same composer on desktop and mobile. A minimized draft stays in memory until it is sent, discarded, or the page reloads.
+
+The public Formspree URL is in `#contactForm[data-endpoint]` in `index.html`. Set the receiving address in Formspree. The `mailto:` link on `#contactMail` supplies the displayed address and the copy button. Keep these addresses in sync.
+
+Formspree Formshield handles spam filtering. Send is disabled while a request is pending to prevent accidental double submissions. Tests mock network requests.
+
 ## Mobile
 
 The mobile interface lives in `mobile/`. Edit `home.js` for folder navigation, `spotlight.js` for mobile search, `layout.css` for the portrait layout and `boot.js` for the first-visit animation. The media condition on `#mobileStyles` in `index.html` controls both the stylesheet and the JavaScript layout.

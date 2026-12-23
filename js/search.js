@@ -4,10 +4,10 @@ export function dockItems() {
     const name = image.dataset.searchName || image.alt;
     return {
       name,
-      description: link.protocol === 'mailto:' ? 'Compose email' : `Open ${name} profile`,
+      description: link.protocol === 'mailto:' ? 'Contact me · Compose email' : `Open ${name} profile`,
       icon: image.src,
       url: link.href,
-      alias: image.alt,
+      alias: link.protocol === 'mailto:' ? 'Gmail' : image.alt,
       action: () => link.click()
     };
   });

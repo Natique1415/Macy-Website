@@ -163,9 +163,13 @@
   filter: brightness(0) invert(1);
 }
 
+#contactMail img,
 .icon-item a[href^="https://x.com/"] img {
   width: 100%;
   height: 100%;
+}
+
+.icon-item a[href^="https://x.com/"] img {
   background: #000;
 }
 

@@ -6,6 +6,13 @@ function socialLink(item) {
   if (!item.url.startsWith('mailto:')) {
     link.target = '_blank';
     link.rel = 'noopener';
+  } else {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      link.closest('dialog').querySelector('.panel-done').click();
+      item.action();
+    });
   }
   link.className = 'home-tile social-result';
   const icon = document.createElement('img');

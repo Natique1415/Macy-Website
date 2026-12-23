@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/boot.css" />
   <link rel="stylesheet" href="css/status-bar.css" />
   <link rel="stylesheet" href="css/dock.css" />
+  <link rel="stylesheet" href="css/mail.css" />
   <link rel="stylesheet" href="css/desktop.css" media="not all and (max-width: 768px)" />
   <link rel="stylesheet" href="css/windows.css" media="not all and (max-width: 768px)" />
   <link rel="stylesheet" href="css/folders.css" media="not all and (max-width: 768px)" />
@@ -118,8 +119,8 @@
           </a>
         </div>
         <div class="icon-item">
-          <a href="mailto:ibrarnatique8@gmail.com">
-            <span class="dock-tile"><img src="icons/gmail.svg" alt="Gmail" class="social-icon" /></span>
+          <a id="contactMail" href="mailto:ibrarnatique8@gmail.com" aria-haspopup="dialog">
+            <span class="dock-tile"><img src="icons/mail.svg" alt="Mail" class="social-icon" /></span>
           </a>
         </div>
         <div class="icon-item">
@@ -176,6 +177,59 @@
     </section>
 
   </main>
+
+  <dialog class="mail" id="composer" aria-labelledby="mailTitle">
+    <form id="contactForm" method="dialog" data-endpoint="https://formspree.io/f/xrpkorde">
+      <header class="mail-toolbar">
+        <div class="mail-controls">
+          <button type="button" id="mailClose" title="Close" aria-label="Close"><span>×</span></button>
+          <button type="button" id="mailMinimize" title="Minimize" aria-label="Minimize"><span>−</span></button>
+          <button type="button" id="mailZoom" title="Zoom" aria-label="Zoom" aria-pressed="false"><span>+</span></button>
+        </div>
+        <h2 id="mailTitle">New Message</h2>
+        <button type="submit" id="mailSend" aria-label="Send" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 2 2 10.1c-.9.4-.9 1.6.1 1.9l7 2.1 8.5-8-6.8 9.4 1.7 6c.3 1 1.6 1 2 .1l8-18.3C22.9 2.4 22 1.6 21 2Z"/>
+          </svg>
+          <span>Send</span>
+        </button>
+      </header>
+      <div class="mail-fields">
+        <div class="mail-row">
+          To:<span class="mail-address"></span>
+          <button type="button" id="mailCopy" title="Copy email address" aria-label="Copy email address">
+            <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true">
+              <rect x="7" y="7" width="11" height="11" rx="2.4"/>
+              <path d="M13 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1"/>
+            </svg>
+          </button>
+        </div>
+        <label class="mail-row">Name:<input name="name" autocomplete="name" placeholder="Your name" maxlength="80" required></label>
+        <label class="mail-row">From:<input type="email" name="email" autocomplete="email" placeholder="Your email address"
+          autocapitalize="none" spellcheck="false" maxlength="254" aria-describedby="mailError" required></label>
+        <div id="mailError" aria-live="polite"></div>
+        <label class="mail-row">Subject:<input name="subject" placeholder="What's this about?" maxlength="150" required></label>
+        <textarea name="message" aria-label="Message" placeholder="Write your message…" maxlength="2000" required></textarea>
+      </div>
+      <footer>
+        <span id="mailStatus" role="status"></span>
+        <span id="mailCount"></span>
+      </footer>
+    </form>
+  </dialog>
+  <aside class="mail-notice" role="status" hidden>
+    <img src="icons/mail.svg" alt="Mail" width="40" height="40">
+    <div><strong></strong><p></p></div>
+    <button type="button" aria-label="Dismiss notification">×</button>
+  </aside>
+  <dialog class="mail-discard" aria-labelledby="discardTitle">
+    <form method="dialog">
+      <h2 id="discardTitle">Discard this draft?</h2>
+      <p>Your unsent message will be deleted.</p>
+      <button value="keep" autofocus>Keep Editing</button>
+      <button value="discard">Discard</button>
+    </form>
+  </dialog>
 
   <template id="fileIconTemplate">
     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 72" fill="none">

@@ -1,11 +1,13 @@
 import { setupClock } from './time.js';
 import { setupBattery } from './battery.js';
 import { createLibrary, loadLibrary } from './library.js';
+import { setupMail } from './mail.js';
 
 setupClock();
 setupBattery();
 
 const mobile = window.matchMedia(document.getElementById('mobileStyles').media);
+setupMail(mobile);
 const library = loadLibrary(document.getElementById('mainContent').dataset.manifest)
   .catch(error => {
     console.error('Could not load desktop files', error);
