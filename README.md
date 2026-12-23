@@ -18,7 +18,7 @@ Add documents under `desktop-files/`. Top-level files and folders appear on the 
 
 ## Contact form
 
-Mail in the dock and Spotlight opens the same composer on desktop and mobile. A minimized draft stays in memory until it is sent, discarded, or the page reloads.
+Mail in the dock and Spotlight opens the same composer on desktop and mobile. Closing an unsent draft prompts you to keep editing or discard it.
 
 The public Formspree URL is in `#contactForm[data-endpoint]` in `index.html`. Set the receiving address in Formspree. The `mailto:` link on `#contactMail` supplies the displayed address and the copy button. Keep these addresses in sync.
 

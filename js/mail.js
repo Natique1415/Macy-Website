@@ -29,7 +29,6 @@ function playSound(context) {
 
 function setupPosition(dialog, mobile) {
   const bar = dialog.querySelector('header');
-  const zoom = document.getElementById('mailZoom');
   const viewport = window.visualViewport;
 
   function center() {
@@ -51,14 +50,9 @@ function setupPosition(dialog, mobile) {
     }
   }
 
-  zoom.addEventListener('click', () => {
-    center();
-    zoom.setAttribute('aria-pressed', String(dialog.classList.toggle('zoomed')));
-  });
   let drag;
   bar.addEventListener('pointerdown', event => {
-    if (mobile.matches || event.button !== 0 || event.target.closest('button') ||
-        dialog.classList.contains('zoomed')) return;
+    if (mobile.matches || event.button !== 0 || event.target.closest('button')) return;
     const rect = dialog.getBoundingClientRect();
     drag = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     bar.setPointerCapture(event.pointerId);
@@ -93,8 +87,8 @@ export function setupMail(mobile) {
   const fields = [...form.querySelectorAll('[required]')];
   const hint = 'Your message will be sent via Formspree.';
   const notice = document.querySelector('.mail-notice');
-  const minimize = document.getElementById('mailMinimize');
-  const closeButton = document.getElementById('mailClose');
+  const closeButton = document.getElementById('windowCloseTemplate').content.firstElementChild.cloneNode(true);
+  dialog.querySelector('.mail-toolbar').prepend(closeButton);
   const copy = document.getElementById('mailCopy');
   let sending = false;
   let timer;
@@ -121,14 +115,13 @@ export function setupMail(mobile) {
     sending = active;
     form.setAttribute('aria-busy', String(active));
     for (const field of fields) field.readOnly = active;
-    closeButton.disabled = minimize.disabled = copy.disabled = active;
+    closeButton.disabled = copy.disabled = active;
     update();
   }
 
   link.addEventListener('click', event => {
     event.preventDefault();
     notice.hidden = true;
-    link.classList.remove('has-draft');
     status.textContent = hint;
     update();
     dialog.showModal();
@@ -160,10 +153,6 @@ export function setupMail(mobile) {
     }
   }
 
-  minimize.addEventListener('click', () => {
-    link.classList.toggle('has-draft', fields.some(field => field.value));
-    dialog.close();
-  });
   closeButton.addEventListener('click', close);
   dialog.addEventListener('cancel', event => {
     event.preventDefault();

@@ -178,14 +178,18 @@
 
   </main>
 
+  <template id="windowCloseTemplate">
+    <button type="button" class="window-close" aria-label="Close">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <circle cx="6" cy="6" r="6" fill="#ff5f57"/>
+        <path d="M4 4L8 8M8 4L4 8" stroke="rgba(0,0,0,0.58)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </template>
+
   <dialog class="mail" id="composer" aria-labelledby="mailTitle">
     <form id="contactForm" method="dialog" data-endpoint="https://formspree.io/f/xrpkorde">
       <header class="mail-toolbar">
-        <div class="mail-controls">
-          <button type="button" id="mailClose" title="Close" aria-label="Close"><span>×</span></button>
-          <button type="button" id="mailMinimize" title="Minimize" aria-label="Minimize"><span>−</span></button>
-          <button type="button" id="mailZoom" title="Zoom" aria-label="Zoom" aria-pressed="false"><span>+</span></button>
-        </div>
         <h2 id="mailTitle">New Message</h2>
         <button type="submit" id="mailSend" aria-label="Send" disabled>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

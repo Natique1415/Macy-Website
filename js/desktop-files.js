@@ -85,7 +85,7 @@ function createFolderWindow() {
   const overlay = document.createElement('div');
   const windowEl = document.createElement('div');
   const titlebar = document.createElement('div');
-  const close = document.createElement('button');
+  const close = document.getElementById('windowCloseTemplate').content.firstElementChild.cloneNode(true);
   const title = document.createElement('span');
   const locationBar = document.createElement('div');
   const body = document.createElement('div');
@@ -101,14 +101,6 @@ function createFolderWindow() {
   });
 
   titlebar.className = 'window-titlebar';
-  close.className = 'window-close';
-  close.innerHTML = `
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-      <circle cx="6" cy="6" r="6" fill="#ff5f57"/>
-      <path d="M4 4L8 8M8 4L4 8" stroke="rgba(0,0,0,0.58)" stroke-width="1.4" stroke-linecap="round"/>
-    </svg>
-  `;
-  close.type = 'button';
   title.className = 'window-title';
   title.setAttribute('aria-live', 'polite');
   titlebar.append(close, title);

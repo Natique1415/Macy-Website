@@ -29,12 +29,6 @@
   resize: both;
 }
 
-.mail.zoomed {
-  width: 100vw !important;
-  height: 100dvh !important;
-  resize: none;
-}
-
 .mail button, .mail input, .mail textarea, .mail-discard button {
   background: transparent;
   font: inherit;
@@ -70,31 +64,6 @@
   user-select: none;
   touch-action: none;
 }
-
-.mail-controls {
-  display: flex;
-  margin-left: -4px;
-}
-
-.mail-controls button {
-  display: grid;
-  place-items: center;
-  width: 21px;
-  height: 32px;
-}
-
-.mail-controls span {
-  background: #ff6059;
-  border-radius: 50%;
-  width: 13px;
-  height: 13px;
-  font: bold 12px/13px system-ui, sans-serif;
-  color: transparent;
-}
-
-#mailMinimize span { background: #ffbd44; }
-#mailZoom span { background: #29c840; }
-.mail-controls:hover span, .mail-controls button:focus-visible span { color: #0009; }
 
 #mailSend {
   justify-self: end;
@@ -200,17 +169,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-#contactMail.has-draft::after {
-  content: "";
-  position: absolute;
-  bottom: -9px;
-  left: calc(50% - 2px);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: white;
-}
-
 .mail-discard {
   padding: 24px;
   text-align: center;
@@ -282,16 +240,10 @@
 .compact .mail-row { gap: 7px; min-height: 48px; }
 .compact .mail-address { font-size: 14px; }
 .compact footer { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
-.compact #mailZoom, .compact #mailSend span { display: none; }
+.compact #mailSend span { display: none; }
 .compact #mailSend { border-radius: 50%; padding: 10px; }
-.compact .mail-controls button { width: 38px; height: 44px; }
-.compact .mail-controls span {
-  width: 30px;
-  height: 30px;
-  color: #ddd;
-  background: #ffffff12 !important;
-  font: 500 21px/28px system-ui, sans-serif;
-}
+.compact .window-close { width: 44px; height: 44px; }
+.compact .window-close path { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
   .mail-notice:not([hidden]) { animation: mail-notify .32s ease-out; }
