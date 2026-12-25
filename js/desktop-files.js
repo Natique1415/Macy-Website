@@ -12,13 +12,16 @@ function createResizeHandle(direction) {
   return handle;
 }
 
-function loadPdfPreview(item, container) {
-  if (item.extension !== 'PDF' || !item.thumbnail) return;
+function loadFilePreview(item, container) {
+  if (!item.thumbnail) return;
   const preview = new Image();
   preview.alt = '';
   preview.draggable = false;
   // Keep the fallback visible until the preview is ready.
-  preview.addEventListener('load', () => container.replaceChildren(preview), { once: true });
+  preview.addEventListener('load', () => {
+    container.replaceChildren(preview);
+    if (item.extension === 'MP4') container.classList.add('video-preview');
+  }, { once: true });
   preview.src = item.thumbnail;
 }
 
@@ -40,7 +43,7 @@ function createRow(item, navigate) {
     const icon = document.createElement('span');
     icon.className = `folder-file-icon ${item.fileTypeClass}`;
     icon.textContent = item.extension;
-    loadPdfPreview(item, icon);
+    loadFilePreview(item, icon);
     row.append(icon);
   }
 
@@ -55,7 +58,7 @@ function createRow(item, navigate) {
 }
 
 function getDesktopPosition(index) {
-  const rowHeight = 104;
+  const rowHeight = 116;
   const colWidth = 96;
   const topStart = 64;
   const leftStart = 32;
@@ -83,9 +86,10 @@ function createDesktopIcon(item, index) {
 
   iconImg.className = 'desktop-icon-img';
   iconImg.appendChild(item.iconType === 'folder' ? createFolderSvg() : createFileSvg(item));
-  loadPdfPreview(item, iconImg);
+  loadFilePreview(item, iconImg);
 
   label.className = 'desktop-icon-label';
+  if (item.external) label.classList.add('shortcut-label');
   label.textContent = item.name;
 
   icon.append(iconImg, label);

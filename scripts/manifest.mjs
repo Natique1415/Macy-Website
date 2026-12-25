@@ -21,12 +21,19 @@ export function generateManifest(addFile, directory = 'desktop-files') {
       }
       if (!entry.isFile()) throw new Error(`Unsupported desktop entry: ${path}`);
       if (/\.mp4\.json$/i.test(name)) {
-        const { url } = JSON.parse(readFileSync(path, 'utf8'));
+        const { url, thumbnail } = JSON.parse(readFileSync(path, 'utf8'));
         const target = new URL(url);
         if (target.protocol !== 'https:' || target.hostname !== 'drive.google.com') {
           throw new Error(`Expected an HTTPS Google Drive link in ${path}`);
         }
-        return { type: 'file', name: name.slice(0, -5), path: path.slice(0, -5), externalUrl: target.href };
+        const shortcut = { type: 'file', name: name.slice(0, -5), path: path.slice(0, -5), externalUrl: target.href };
+        if (thumbnail) {
+          if (typeof thumbnail !== 'string' || !/^images\/[\w.-]+\.webp$/.test(thumbnail)) {
+            throw new Error(`Expected a local WebP thumbnail under images/ in ${path}`);
+          }
+          shortcut.thumbnail = `${thumbnail}?v=${addFile(thumbnail)}`;
+        }
+        return shortcut;
       }
       return { type: 'file', name, path, version: addFile(path) };
     });

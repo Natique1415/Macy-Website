@@ -18,6 +18,16 @@ test('Drive shortcuts preserve the sharing URL without publishing the configurat
   assert.equal(roots[0].url, url);
   assert.equal(roots[0].external, true);
   assert.equal(searchItems(items, 'demo')[0], roots[0]);
+  writeFileSync(config, JSON.stringify({ url, thumbnail: 'images/demo.webp' }));
+  const manifest = generateManifest(path => {
+    assert.equal(path, 'images/demo.webp');
+    return 'abc';
+  }, dir);
+  const video = createLibrary(manifest).roots[0];
+  assert.equal(video.thumbnail, 'images/demo.webp?v=abc');
+  assert.equal(video.url, url);
+  writeFileSync(config, JSON.stringify({ url, thumbnail: '../private.webp' }));
+  assert.throws(() => generateManifest(assert.fail, dir), /local WebP/);
   writeFileSync(config, JSON.stringify({ url: 'https://drive.google.com.example.org/' }));
   assert.throws(() => generateManifest(assert.fail, dir), /Google Drive/);
 });

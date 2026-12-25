@@ -62,6 +62,25 @@
   pointer-events: none;
 }
 
+.video-preview {
+  position: relative;
+}
+
+.video-preview img {
+  border-radius: 12% / 6%;
+}
+
+.video-preview::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid white;
+  background: rgba(0, 0, 0, 0.68) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill='white' d='M6.5 4.5v9l7-4.5z'/%3E%3C/svg%3E") center / contain;
+  pointer-events: none;
+}
+
 .desktop-icon:hover .desktop-icon-img {
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5)) brightness(1.35);
 }
@@ -109,6 +128,18 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.desktop-icon-label.shortcut-label {
+  width: 88px;
+  padding-inline: 1px;
+  font-size: 10.5px;
+  letter-spacing: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 @keyframes desktopIconBounce {
