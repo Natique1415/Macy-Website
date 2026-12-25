@@ -8,6 +8,7 @@ import * as css from 'css-tree';
 import { init, parse as parseImports } from 'es-module-lexer';
 import { parse, serialize } from 'parse5';
 import { generateManifest } from './manifest.mjs';
+import { renderPdfThumbnail } from './pdf-thumbnail.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const files = new Map();
@@ -75,6 +76,16 @@ for (const [path, { data }] of files) {
 console.log(`Validated index.html, ${styles.size} stylesheets and ${scripts.size} scripts.`);
 
 const manifest = generateManifest(add);
+for (const entry of manifest) {
+  if (entry.type !== 'file' || !/\.pdf$/i.test(entry.name)) continue;
+  try {
+    const thumbnail = await renderPdfThumbnail(files.get(entry.path).data);
+    entry.thumbnail = `thumbnails/${hash(thumbnail)}.webp`;
+    add(entry.thumbnail, thumbnail);
+  } catch (error) {
+    console.warn(`Using default icon for ${entry.path}: ${error.message}`);
+  }
+}
 add('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 
 // Version the entire module graph together, including imports of unchanged parents.

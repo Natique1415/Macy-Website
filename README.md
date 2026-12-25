@@ -12,6 +12,8 @@ npm run build
 
 Serve `dist/` over HTTP to preview the published version. The build replaces this directory each time. Edit source files in the repository root instead.
 
+Each PDF directly under `desktop-files/` gets a first-page WebP preview in `dist/thumbnails/` at build time. Rebuild after adding or replacing a PDF. The desktop keeps the standard file icon if rendering or loading the preview fails.
+
 The build checks HTML parsing, CSS syntax and declarations, JavaScript syntax and local asset paths. It adds version parameters to local URLs so browsers request updated assets. External links are left unchanged.
 
 Add documents under `desktop-files/`. Top-level files and folders appear on the desktop. Open subfolders in the same window and use Back, Forward or the folder path to navigate. Spotlight searches names and paths at every depth. Hidden entries are excluded. To keep an empty folder in Git, add a .gitkeep file inside it. Mobile shows all top-level files using their exact names and versioned links. Tap a folder to expand it, then open nested folders full screen. Tap Search or swipe down on the home screen to search files, folders and social links. The build generates `dist/manifest.json` automatically.

@@ -7,9 +7,11 @@
     "build": "node scripts/build.mjs"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "css-tree": "^3.2.1",
     "es-module-lexer": "^3.0.6",
     "parse5": "^8.1.1",
+    "pdfjs-dist": "^6.5.438",
     "sharp": "^0.35.6"
   }
 }

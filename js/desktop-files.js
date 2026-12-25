@@ -72,6 +72,13 @@ function createDesktopIcon(item, index) {
 
   iconImg.className = 'desktop-icon-img';
   iconImg.appendChild(item.iconType === 'folder' ? createFolderSvg() : createFileSvg(item));
+  if (item.extension === 'PDF' && item.thumbnail) {
+    const preview = new Image();
+    preview.alt = '';
+    preview.draggable = false;
+    preview.addEventListener('load', () => iconImg.replaceChildren(preview), { once: true });
+    preview.src = item.thumbnail;
+  }
 
   label.className = 'desktop-icon-label';
   label.textContent = item.name;

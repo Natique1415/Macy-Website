@@ -8,11 +8,13 @@ const file = (name, path) => ({ type: 'file', name, path, version: '123' });
 
 test('desktop and mobile share original names, encoded paths and file types', () => {
   const { roots, items } = createLibrary([
-    file('My CV #1.PDF', 'desktop-files/My CV #1.PDF'),
+    { ...file('My CV #1.PDF', 'desktop-files/My CV #1.PDF'), thumbnail: 'thumbnails/abc.webp' },
     file('Photo.JpEg', 'desktop-files/Photo.JpEg')
   ]);
   assert.equal(roots[0].url, 'desktop-files/My%20CV%20%231.PDF?v=123');
   assert.equal(roots[0].fileTypeClass, 'file-type-pdf');
+  assert.equal(roots[0].thumbnail, 'thumbnails/abc.webp');
+  assert.equal(roots[1].thumbnail, undefined);
   assert.equal(roots[1].fileTypeClass, 'file-type-image');
   assert.equal(searchItems(items, '  my cv ')[0], roots[0]);
 });

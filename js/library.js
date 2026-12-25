@@ -23,7 +23,7 @@ function getFileTypeClass(extension) {
   return 'file-type-other';
 }
 
-function createFileItem({ name, path, version }, parent) {
+function createFileItem({ name, path, version, thumbnail }, parent) {
   const extension = getFileExtension(name);
   const url = path.split('/').map(encodeURIComponent).join('/') +
     (version ? `?v=${version}` : '');
@@ -31,6 +31,7 @@ function createFileItem({ name, path, version }, parent) {
     name,
     path,
     url,
+    thumbnail,
     description: parent?.path.slice('desktop-files/'.length) || 'Open file',
     iconType: 'file',
     extension,
