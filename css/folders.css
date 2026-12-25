@@ -122,6 +122,13 @@
   font-weight: 700;
 }
 
+.folder-file-icon:has(img) {
+  width: 40px;
+  height: 46px;
+  border: 0;
+  background: transparent;
+}
+
 .folder-file-name {
   min-width: 0;
   overflow: hidden;

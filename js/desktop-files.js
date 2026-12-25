@@ -12,6 +12,16 @@ function createResizeHandle(direction) {
   return handle;
 }
 
+function loadPdfPreview(item, container) {
+  if (item.extension !== 'PDF' || !item.thumbnail) return;
+  const preview = new Image();
+  preview.alt = '';
+  preview.draggable = false;
+  // Keep the fallback visible until the preview is ready.
+  preview.addEventListener('load', () => container.replaceChildren(preview), { once: true });
+  preview.src = item.thumbnail;
+}
+
 function createRow(item, navigate) {
   const isFolder = item.iconType === 'folder';
   const row = document.createElement(isFolder ? 'button' : 'a');
@@ -30,6 +40,7 @@ function createRow(item, navigate) {
     const icon = document.createElement('span');
     icon.className = `folder-file-icon ${item.fileTypeClass}`;
     icon.textContent = item.extension;
+    loadPdfPreview(item, icon);
     row.append(icon);
   }
 
@@ -72,13 +83,7 @@ function createDesktopIcon(item, index) {
 
   iconImg.className = 'desktop-icon-img';
   iconImg.appendChild(item.iconType === 'folder' ? createFolderSvg() : createFileSvg(item));
-  if (item.extension === 'PDF' && item.thumbnail) {
-    const preview = new Image();
-    preview.alt = '';
-    preview.draggable = false;
-    preview.addEventListener('load', () => iconImg.replaceChildren(preview), { once: true });
-    preview.src = item.thumbnail;
-  }
+  loadPdfPreview(item, iconImg);
 
   label.className = 'desktop-icon-label';
   label.textContent = item.name;

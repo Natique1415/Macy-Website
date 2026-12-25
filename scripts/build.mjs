@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import * as css from 'css-tree';
 import { init, parse as parseImports } from 'es-module-lexer';
 import { parse, serialize } from 'parse5';
-import { generateManifest } from './manifest.mjs';
+import { generateManifest, pdfEntries } from './manifest.mjs';
 import { renderPdfThumbnail } from './pdf-thumbnail.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
@@ -76,8 +76,7 @@ for (const [path, { data }] of files) {
 console.log(`Validated index.html, ${styles.size} stylesheets and ${scripts.size} scripts.`);
 
 const manifest = generateManifest(add);
-for (const entry of manifest) {
-  if (entry.type !== 'file' || !/\.pdf$/i.test(entry.name)) continue;
+for (const entry of pdfEntries(manifest)) {
   try {
     const thumbnail = await renderPdfThumbnail(files.get(entry.path).data);
     entry.thumbnail = `thumbnails/${hash(thumbnail)}.webp`;

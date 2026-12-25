@@ -2,9 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLibrary } from '../js/library.js';
 import { searchItems } from '../js/search.js';
+import { pdfEntries } from '../scripts/manifest.mjs';
 
 const folder = (name, path, children) => ({ type: 'folder', name, path, children });
 const file = (name, path) => ({ type: 'file', name, path, version: '123' });
+
+test('PDF previews follow files at every depth, including duplicate names', () => {
+  const top = file('Notes.PDF', 'desktop-files/Notes.PDF');
+  const nested = file('Notes.PDF', 'desktop-files/A/B/Notes.PDF');
+  const manifest = [top, folder('A', 'desktop-files/A', [
+    file('Notes.pdf.txt', 'desktop-files/A/Notes.pdf.txt'),
+    folder('B', 'desktop-files/A/B', [nested])
+  ])];
+  const pdfs = [...pdfEntries(manifest)];
+  assert.deepEqual(pdfs, [top, nested]);
+  pdfs[1].thumbnail = 'thumbnails/nested.webp';
+  const { roots } = createLibrary(manifest);
+  assert.equal(roots[0].thumbnail, undefined);
+  assert.equal(roots[1].children[1].children[0].thumbnail, pdfs[1].thumbnail);
+});
 
 test('desktop and mobile share original names, encoded paths and file types', () => {
   const { roots, items } = createLibrary([

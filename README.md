@@ -12,7 +12,7 @@ npm run build
 
 Serve `dist/` over HTTP to preview the published version. The build replaces this directory each time. Edit source files in the repository root instead.
 
-Each PDF directly under `desktop-files/` gets a first-page WebP preview in `dist/thumbnails/` at build time. Rebuild after adding or replacing a PDF. The desktop keeps the standard file icon if rendering or loading the preview fails.
+Each PDF anywhere under `desktop-files/` gets a first-page WebP preview in `dist/thumbnails/` at build time. Rebuild after adding or replacing a PDF. The desktop loads nested previews when you open the containing folder and keeps the standard file icon if rendering or loading fails.
 
 The build checks HTML parsing, CSS syntax and declarations, JavaScript syntax and local asset paths. It adds version parameters to local URLs so browsers request updated assets. External links are left unchanged.
 
