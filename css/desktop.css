@@ -19,8 +19,12 @@
   user-select: none;
 }
 
-.desktop-icon:hover {
+.desktop-folder-icon:hover {
   background: rgba(99, 149, 255, 0.2);
+}
+
+.desktop-file-icon:hover {
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .desktop-icon.selected {
@@ -81,7 +85,7 @@
   pointer-events: none;
 }
 
-.desktop-icon:hover .desktop-icon-img {
+.desktop-folder-icon:hover .desktop-icon-img {
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5)) brightness(1.35);
 }
 
