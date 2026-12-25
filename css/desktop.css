@@ -19,11 +19,7 @@
   user-select: none;
 }
 
-.desktop-folder-icon:hover {
-  background: rgba(99, 149, 255, 0.2);
-}
-
-.desktop-file-icon:hover {
+.desktop-icon:hover {
   background: rgba(255, 255, 255, 0.07);
 }
 
@@ -83,10 +79,6 @@
   border: 1px solid white;
   background: rgba(0, 0, 0, 0.68) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill='white' d='M6.5 4.5v9l7-4.5z'/%3E%3C/svg%3E") center / contain;
   pointer-events: none;
-}
-
-.desktop-folder-icon:hover .desktop-icon-img {
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5)) brightness(1.35);
 }
 
 .desktop-icon.dragging .desktop-icon-img {
