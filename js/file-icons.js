@@ -13,7 +13,8 @@ export function createFolderSvg() {
 }
 
 export function createFileSvg(file) {
-  const svg = document.getElementById('fileIconTemplate').content.firstElementChild.cloneNode(true);
+  const template = file.extension === 'MP4' ? 'videoIconTemplate' : 'fileIconTemplate';
+  const svg = document.getElementById(template).content.firstElementChild.cloneNode(true);
   svg.classList.add('desktop-file-svg', file.fileTypeClass);
   svg.querySelector('text').textContent = file.extension;
   return svg;

@@ -22,6 +22,10 @@ Top-level files and folders appear on the desktop. Open subfolders in the same w
 
 Mobile shows all top-level files using their exact names and versioned links. Tap a folder to expand it, then open nested folders full screen. Tap Search or swipe down on the home screen to search files, folders and social links.
 
+### Google Drive video shortcuts
+
+To link a playthrough, create a file such as `desktop-files/Plantast.mp4.json` containing a single `url` field with the HTTPS Google Drive sharing link. The build hides the `.json` suffix. Clicking the MP4 icon opens Drive in a new tab. The video stays on Drive, so check that visitors have permission to view it.
+
 ### PDF thumbnails
 
 Add or replace a PDF at any folder depth under `desktop-files/`, then run `npm run build` to preview it locally. The build renders the first page as a WebP image in `dist/thumbnails/` and records its path in the manifest. No manual thumbnail files or configuration are needed.

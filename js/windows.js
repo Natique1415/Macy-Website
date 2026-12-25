@@ -208,7 +208,7 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
   return openWindow;
 }
 
-export function setupDesktopIcon(iconEl, onOpen) {
+export function setupDesktopIcon(iconEl, onOpen, openImmediately = false) {
   iconEl.tabIndex = 0;
   iconEl.setAttribute('role', 'button');
   let activeIconDrag = null;
@@ -232,26 +232,25 @@ export function setupDesktopIcon(iconEl, onOpen) {
   }
 
   function openIconTarget() {
-    let opened = false;
+    let finished = false;
 
-    function openOnce() {
-      if (opened) return;
-      opened = true;
+    function finishBounce() {
+      if (finished) return;
+      finished = true;
       iconEl.classList.remove('bounce');
 
-      onOpen();
+      if (!openImmediately) onOpen();
     }
 
     iconEl.classList.remove('bounce');
     void iconEl.offsetWidth;
     iconEl.classList.add('bounce');
 
-    iconEl.addEventListener('animationend', function handler() {
-      iconEl.removeEventListener('animationend', handler);
-      openOnce();
-    });
+    // Open external tabs during the user gesture to avoid popup blocking.
+    if (openImmediately) onOpen();
 
-    setTimeout(openOnce, 600);
+    iconEl.addEventListener('animationend', finishBounce, { once: true });
+    setTimeout(finishBounce, 600);
   }
 
   function startIconDrag(e) {

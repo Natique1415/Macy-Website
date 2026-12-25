@@ -213,6 +213,6 @@ export function setupDesktop({ roots, items }, mobile) {
   roots.forEach((item, index) => {
     const icon = createDesktopIcon(item, index);
     desktop.append(icon);
-    setupDesktopIcon(icon, () => openItem(item));
+    setupDesktopIcon(icon, () => openItem(item), item.external);
   });
 }

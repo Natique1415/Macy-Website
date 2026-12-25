@@ -2,7 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLibrary } from '../js/library.js';
 import { searchItems } from '../js/search.js';
-import { pdfEntries } from '../scripts/manifest.mjs';
+import { generateManifest, pdfEntries } from '../scripts/manifest.mjs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('Drive shortcuts preserve the sharing URL without publishing the configuration', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'macy-video-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const config = join(dir, 'Demo.mp4.json');
+  const url = 'https://drive.google.com/file/d/example/view?usp=sharing';
+  writeFileSync(config, JSON.stringify({ url }));
+  const { roots, items } = createLibrary(generateManifest(assert.fail, dir));
+  assert.equal(roots[0].name, 'Demo.mp4');
+  assert.equal(roots[0].url, url);
+  assert.equal(roots[0].external, true);
+  assert.equal(searchItems(items, 'demo')[0], roots[0]);
+  writeFileSync(config, JSON.stringify({ url: 'https://drive.google.com.example.org/' }));
+  assert.throws(() => generateManifest(assert.fail, dir), /Google Drive/);
+});
 
 const folder = (name, path, children) => ({ type: 'folder', name, path, children });
 const file = (name, path) => ({ type: 'file', name, path, version: '123' });

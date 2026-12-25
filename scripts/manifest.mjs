@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path/posix';
 
 export function* pdfEntries(entries) {
@@ -20,6 +20,14 @@ export function generateManifest(addFile, directory = 'desktop-files') {
         return { type: 'folder', name, path, children: generateManifest(addFile, path) };
       }
       if (!entry.isFile()) throw new Error(`Unsupported desktop entry: ${path}`);
+      if (/\.mp4\.json$/i.test(name)) {
+        const { url } = JSON.parse(readFileSync(path, 'utf8'));
+        const target = new URL(url);
+        if (target.protocol !== 'https:' || target.hostname !== 'drive.google.com') {
+          throw new Error(`Expected an HTTPS Google Drive link in ${path}`);
+        }
+        return { type: 'file', name: name.slice(0, -5), path: path.slice(0, -5), externalUrl: target.href };
+      }
       return { type: 'file', name, path, version: addFile(path) };
     });
 }
