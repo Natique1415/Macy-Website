@@ -101,7 +101,6 @@ function createFolderWindow() {
   const overlay = document.createElement('div');
   const windowEl = document.createElement('div');
   const titlebar = document.createElement('div');
-  const close = document.getElementById('windowCloseTemplate').content.firstElementChild.cloneNode(true);
   const title = document.createElement('span');
   const locationBar = document.createElement('div');
   const body = document.createElement('div');
@@ -119,7 +118,7 @@ function createFolderWindow() {
   titlebar.className = 'window-titlebar';
   title.className = 'window-title';
   title.setAttribute('aria-live', 'polite');
-  titlebar.append(close, title);
+  titlebar.append(title);
 
   locationBar.className = 'folder-location-bar';
   const back = navigationButton('‹', 'Back', () => show(history[--position]));
@@ -135,7 +134,7 @@ function createFolderWindow() {
   body.appendChild(list);
   windowEl.append(titlebar, locationBar, body);
 
-  const openWindow = setupWindow({ overlay, windowEl });
+  const { openWindow, closeBtn } = setupWindow({ overlay, windowEl });
   const history = [];
   let position = -1;
 
@@ -150,13 +149,13 @@ function createFolderWindow() {
 
   function show(folder) {
     title.textContent = folder.name;
-    close.setAttribute('aria-label', `Close ${folder.name}`);
+    closeBtn.setAttribute('aria-label', `Close ${folder.name}`);
     back.disabled = position === 0;
     forward.disabled = position === history.length - 1;
 
     const trail = [];
     for (let node = folder; node; node = node.parent) trail.unshift(node);
-    breadcrumbs.replaceChildren(navigationButton('Desktop', 'Return to desktop', () => close.click()));
+    breadcrumbs.replaceChildren(navigationButton('Desktop', 'Return to desktop', () => closeBtn.click()));
     for (const node of trail) {
       breadcrumbs.append(' / ');
       if (node === folder) breadcrumbs.append(node.name);
@@ -182,9 +181,13 @@ function createFolderWindow() {
   }
 
   function open(folder) {
+    const wasMinimized = openWindow();
+    if (wasMinimized && !folder.parent) {
+      list.focus({ preventScroll: true });
+      return;
+    }
     history.length = 0;
     position = -1;
-    openWindow();
     navigate(folder);
   }
 
@@ -194,6 +197,10 @@ function createFolderWindow() {
 export function setupDesktop({ roots, items }, mobile) {
   const desktop = document.getElementById('mainContent');
   const windows = new Map();
+
+  desktop.addEventListener('pointerdown', event => {
+    if (event.target === desktop) desktop.querySelector('.desktop-icon.selected')?.classList.remove('selected');
+  });
 
   function openItem(item) {
     if (item.iconType === 'file') {

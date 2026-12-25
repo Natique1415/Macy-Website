@@ -70,29 +70,68 @@ body {
   }
 }
 
-.window-close {
-  /* Keep the click target above the resize handles without moving the dot. */
+.window-controls {
+  display: flex;
+  justify-self: start;
+  margin-left: -4px;
   position: relative;
   z-index: 5;
+}
+
+.window-controls button {
   display: grid;
   place-items: center;
-  width: 26px;
+  width: 20px;
   height: 30px;
-  margin-left: -7px;
   padding: 0;
   border: 0;
   border-radius: 5px;
   background: transparent;
 }
 
-.window-close path {
+.window-controls path {
   opacity: 0;
-  transition: opacity 0.12s ease;
+  transition: opacity 100ms ease;
 }
 
-.window-close:hover path,
-.window-close:focus-visible path {
+.window-controls:hover button:enabled path,
+.window-controls button:focus-visible path {
   opacity: 1;
+}
+
+.window-controls button:active svg {
+  filter: brightness(0.78);
+}
+
+.window-controls button:disabled svg {
+  filter: grayscale(1);
+}
+
+.desktop-window, .mail:not(.compact), .mail-discard {
+  box-shadow: 0 1px 3px #0006, 0 8px 20px #0003, 0 26px 60px -8px #0008;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-window, .mail:not(.compact) {
+    opacity: 0;
+    scale: 0.975;
+    transition: opacity 140ms ease-in, scale 160ms ease-in,
+      display 160ms allow-discrete, overlay 160ms allow-discrete;
+  }
+
+  .desktop-window.open, .mail:not(.compact)[open] {
+    opacity: 1;
+    scale: 1;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @starting-style {
+    .desktop-window.open, .mail:not(.compact)[open] {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
 }
 
 .mobile-home {

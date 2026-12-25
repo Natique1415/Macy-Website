@@ -1,7 +1,7 @@
 /* ===== FOLDER WINDOWS ===== */
 .folder-window {
   width: 620px;
-  height: 520px;
+  height: min(520px, 100dvh - 80px);
 }
 
 .folder-location-bar {
@@ -24,7 +24,7 @@
 }
 
 .folder-window .window-title {
-  max-width: calc(100% - 96px);
+  max-width: calc(100% - 160px);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

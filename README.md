@@ -28,6 +28,12 @@ To link a walkthrough, create a file such as `desktop-files/Plantast-App-Walkthr
 
 For a custom desktop preview, place a WebP image in `images/` and add an optional `"thumbnail": "images/plantast.webp"` field alongside `url`. Without a thumbnail, the shortcut uses the generic video icon.
 
+### Desktop windows
+
+Click an icon once to open it. Click empty desktop space to clear the selection. Hover over the window controls to reveal their symbols. Red closes the window, yellow minimizes it, and green toggles between the current size and a larger view.
+
+Reopen a minimized folder from its desktop icon to return to the same subfolder. Reopen Mail from the dock to continue a minimized draft. These states last until the page reloads.
+
 ### PDF thumbnails
 
 Add or replace a PDF at any folder depth under `desktop-files/`, then run `npm run build` to preview it locally. The build renders the first page as a WebP image in `dist/thumbnails/` and records its path in the manifest. No manual thumbnail files or configuration are needed.

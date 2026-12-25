@@ -1,4 +1,5 @@
 import { submitMessage } from './mail-delivery.js';
+import { createWindowControls } from './window-controls.js';
 
 // Unlock audio during the click, then play the rising tone only after acceptance.
 function prepareSound() {
@@ -52,7 +53,7 @@ function setupPosition(dialog, mobile) {
 
   let drag;
   bar.addEventListener('pointerdown', event => {
-    if (mobile.matches || event.button !== 0 || event.target.closest('button')) return;
+    if (mobile.matches || dialog.classList.contains('zoomed') || event.button !== 0 || event.target.closest('button')) return;
     const rect = dialog.getBoundingClientRect();
     drag = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     bar.setPointerCapture(event.pointerId);
@@ -87,8 +88,9 @@ export function setupMail(mobile) {
   const fields = [...form.querySelectorAll('[required]')];
   const hint = 'Your message will be sent via Formspree.';
   const notice = document.querySelector('.mail-notice');
-  const closeButton = document.getElementById('windowCloseTemplate').content.firstElementChild.cloneNode(true);
-  dialog.querySelector('.mail-toolbar').prepend(closeButton);
+  const controls = createWindowControls(dialog, () => dialog.close());
+  const closeButton = controls.querySelector('.window-close');
+  dialog.querySelector('.mail-toolbar').prepend(controls);
   const copy = document.getElementById('mailCopy');
   let sending = false;
   let timer;
@@ -116,6 +118,7 @@ export function setupMail(mobile) {
     form.setAttribute('aria-busy', String(active));
     for (const field of fields) field.readOnly = active;
     closeButton.disabled = copy.disabled = active;
+    controls.querySelector('.window-minimize').disabled = active;
     update();
   }
 

@@ -1,3 +1,5 @@
+import { createWindowControls } from './window-controls.js';
+
 const minWidth = 400;
 const minHeight = 300;
 let topWindowZIndex = 901;
@@ -7,7 +9,7 @@ function updateDockVisibility() {
 
   if (!dock) return;
 
-  const hasVisibleWindow = !!document.querySelector('.desktop-window.open, .desktop-window.close');
+  const hasVisibleWindow = !!document.querySelector('.desktop-window.open');
 
   dock.classList.toggle('dock-hidden', hasVisibleWindow);
 }
@@ -23,11 +25,14 @@ function bringWindowToFront(windowEl, overlayEl) {
 }
 
 export function setupWindow({ windowEl, overlay: overlayEl }) {
-  const closeBtn = windowEl.querySelector('.window-close');
   const titlebar = windowEl.querySelector('.window-titlebar');
+  const controls = createWindowControls(windowEl, minimize);
+  titlebar.prepend(controls);
+  const closeBtn = controls.querySelector('.window-close');
   const resizeHandles = windowEl.querySelectorAll('[data-resize-handle]');
   let activeResize = null;
   let activeWindowDrag = null;
+  let minimized = false;
 
   function openWindow() {
     bringWindowToFront(windowEl, overlayEl);
@@ -37,28 +42,25 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
       overlayEl.setAttribute('aria-hidden', 'false');
     }
 
-    windowEl.style.display = '';
-    windowEl.classList.remove('close');
     windowEl.classList.add('open');
     updateDockVisibility();
+    const wasMinimized = minimized;
+    minimized = false;
+    return wasMinimized;
   }
 
   function closeWindow() {
     windowEl.classList.remove('open');
-    windowEl.classList.add('close');
+    if (overlayEl) {
+      overlayEl.classList.remove('visible');
+      overlayEl.setAttribute('aria-hidden', 'true');
+    }
     updateDockVisibility();
+  }
 
-    windowEl.addEventListener('animationend', function handler() {
-      windowEl.classList.remove('close');
-
-      if (overlayEl) {
-        overlayEl.classList.remove('visible');
-        overlayEl.setAttribute('aria-hidden', 'true');
-      }
-
-      windowEl.removeEventListener('animationend', handler);
-      updateDockVisibility();
-    });
+  function minimize() {
+    minimized = true;
+    closeWindow();
   }
 
   function setWindowRect(left, top, width, height) {
@@ -67,11 +69,10 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
     windowEl.style.top = `${top}px`;
     windowEl.style.width = `${width}px`;
     windowEl.style.height = `${height}px`;
-    windowEl.style.transform = 'none';
   }
 
   function startWindowDrag(e) {
-    if (e.button !== 0 || closeBtn.contains(e.target) || activeResize) return;
+    if (e.button !== 0 || e.target.closest('.window-controls') || activeResize || windowEl.classList.contains('zoomed')) return;
 
     e.preventDefault();
     bringWindowToFront(windowEl, overlayEl);
@@ -181,31 +182,19 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
     document.removeEventListener('mouseup', stopResize);
   }
 
-  if (closeBtn) {
-    closeBtn.addEventListener('mousedown', function (e) {
-      e.stopPropagation();
-    });
-
-    closeBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      closeWindow();
-    });
-  }
+  closeBtn.addEventListener('click', closeWindow);
 
   if (overlayEl) {
     overlayEl.addEventListener('click', closeWindow);
   }
 
-  if (titlebar) {
-    titlebar.addEventListener('mousedown', startWindowDrag);
-  }
+  titlebar.addEventListener('mousedown', startWindowDrag);
 
   resizeHandles.forEach(function (handle) {
     handle.addEventListener('mousedown', startResize);
   });
 
-  return openWindow;
+  return { openWindow, closeBtn };
 }
 
 export function setupDesktopIcon(iconEl, onOpen, openImmediately = false) {
@@ -232,6 +221,10 @@ export function setupDesktopIcon(iconEl, onOpen, openImmediately = false) {
   }
 
   function openIconTarget() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onOpen();
+      return;
+    }
     let finished = false;
 
     function finishBounce() {
