@@ -23,13 +23,6 @@
   flex-shrink: 0;
 }
 
-.folder-window .window-title {
-  max-width: calc(100% - 160px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .folder-location-bar button {
   border: 0;
   border-radius: 5px;

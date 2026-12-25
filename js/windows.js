@@ -9,7 +9,7 @@ function updateDockVisibility() {
 
   if (!dock) return;
 
-  const hasVisibleWindow = !!document.querySelector('.desktop-window.open');
+  const hasVisibleWindow = !!document.querySelector('.desktop-window.open:not(.mini)');
 
   dock.classList.toggle('dock-hidden', hasVisibleWindow);
 }
@@ -24,11 +24,12 @@ function bringWindowToFront(windowEl, overlayEl) {
   windowEl.style.zIndex = topWindowZIndex + 1;
 }
 
-export function setupWindow({ windowEl, overlay: overlayEl }) {
+export function setupWindow({ windowEl, overlay: overlayEl, onClose, miniPlayer = false }) {
   const titlebar = windowEl.querySelector('.window-titlebar');
   const controls = createWindowControls(windowEl, minimize);
   titlebar.prepend(controls);
   const closeBtn = controls.querySelector('.window-close');
+  const minimizeBtn = controls.querySelector('.window-minimize');
   const resizeHandles = windowEl.querySelectorAll('[data-resize-handle]');
   let activeResize = null;
   let activeWindowDrag = null;
@@ -36,6 +37,8 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
 
   function openWindow() {
     bringWindowToFront(windowEl, overlayEl);
+    windowEl.classList.remove('mini');
+    minimizeBtn.setAttribute('aria-label', 'Minimize');
 
     if (overlayEl) {
       overlayEl.classList.add('visible');
@@ -50,15 +53,26 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
   }
 
   function closeWindow() {
-    windowEl.classList.remove('open');
+    windowEl.classList.remove('open', 'mini');
     if (overlayEl) {
       overlayEl.classList.remove('visible');
       overlayEl.setAttribute('aria-hidden', 'true');
     }
     updateDockVisibility();
+    onClose?.();
   }
 
   function minimize() {
+    // Keep the same iframe mounted and visible while the walkthrough plays.
+    if (miniPlayer) {
+      if (windowEl.classList.contains('mini')) return openWindow();
+      windowEl.classList.add('mini');
+      minimizeBtn.setAttribute('aria-label', 'Restore player');
+      overlayEl.classList.remove('visible');
+      overlayEl.setAttribute('aria-hidden', 'true');
+      updateDockVisibility();
+      return;
+    }
     minimized = true;
     closeWindow();
   }
@@ -72,7 +86,7 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
   }
 
   function startWindowDrag(e) {
-    if (e.button !== 0 || e.target.closest('.window-controls') || activeResize || windowEl.classList.contains('zoomed')) return;
+    if (e.button !== 0 || e.target.closest('.window-controls, a') || activeResize || windowEl.matches('.zoomed, .mini')) return;
 
     e.preventDefault();
     bringWindowToFront(windowEl, overlayEl);
@@ -194,7 +208,7 @@ export function setupWindow({ windowEl, overlay: overlayEl }) {
     handle.addEventListener('mousedown', startResize);
   });
 
-  return { openWindow, closeBtn };
+  return { openWindow, closeWindow, closeBtn };
 }
 
 export function setupDesktopIcon(iconEl, onOpen, openImmediately = false) {

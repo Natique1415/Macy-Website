@@ -137,3 +137,17 @@ body {
 .mobile-home {
   display: none;
 }
+
+.video-frame {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  background: #080808;
+}
+
+.drive-link {
+  color: #84bfff;
+  text-decoration: none;
+  white-space: nowrap;
+}

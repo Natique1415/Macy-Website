@@ -17,6 +17,7 @@ test('Drive shortcuts preserve the sharing URL without publishing the configurat
   assert.equal(roots[0].name, 'Demo.mp4');
   assert.equal(roots[0].url, url);
   assert.equal(roots[0].external, true);
+  assert.equal(roots[0].previewUrl, 'https://drive.google.com/file/d/example/preview');
   assert.equal(searchItems(items, 'demo')[0], roots[0]);
   writeFileSync(config, JSON.stringify({ url, thumbnail: 'images/demo.webp' }));
   const manifest = generateManifest(path => {
@@ -26,6 +27,10 @@ test('Drive shortcuts preserve the sharing URL without publishing the configurat
   const video = createLibrary(manifest).roots[0];
   assert.equal(video.thumbnail, 'images/demo.webp?v=abc');
   assert.equal(video.url, url);
+  writeFileSync(config, JSON.stringify({ url: 'https://drive.google.com/open?id=abc_1-2&resourcekey=key' }));
+  assert.equal(generateManifest(assert.fail, dir)[0].previewUrl, 'https://drive.google.com/file/d/abc_1-2/preview?resourcekey=key');
+  writeFileSync(config, JSON.stringify({ url: 'https://drive.google.com/drive/folders/example' }));
+  assert.equal(generateManifest(assert.fail, dir)[0].previewUrl, undefined);
   writeFileSync(config, JSON.stringify({ url, thumbnail: '../private.webp' }));
   assert.throws(() => generateManifest(assert.fail, dir), /local WebP/);
   writeFileSync(config, JSON.stringify({ url: 'https://drive.google.com.example.org/' }));

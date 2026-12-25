@@ -24,7 +24,9 @@ Mobile shows all top-level files using their exact names and versioned links. Ta
 
 ### Google Drive video shortcuts
 
-To link a walkthrough, create a file such as `desktop-files/Plantast-App-Walkthrough.mp4.json` with the HTTPS Google Drive sharing link in the `url` field. The build hides the `.json` suffix. Clicking the MP4 icon opens Drive in a new tab. The video stays on Drive, so check that visitors have permission to view it.
+To link a walkthrough, create a file such as `desktop-files/Plantast-App-Walkthrough.mp4.json` with the HTTPS Google Drive file sharing link in the `url` field. The build hides the `.json` suffix and derives a preview URL from the Drive file ID. Check that signed-out visitors have permission to watch it.
+
+Opening the shortcut loads the Drive player inside the portfolio. Press Play to start. On desktop, yellow toggles a corner player without restarting playback, green toggles zoom and red stops playback. On mobile, tap Done to return. The **Drive ↗** link opens the original video in a new tab if embedded playback is unavailable. Unrecognized Drive link formats open directly.
 
 For a custom desktop preview, place a WebP image in `images/` and add an optional `"thumbnail": "images/plantast.webp"` field alongside `url`. Without a thumbnail, the shortcut uses the generic video icon.
 

@@ -1,14 +1,40 @@
 import { createFileSvg, createFolderSvg } from '../js/file-icons.js';
 import { setupSpotlight } from './spotlight.js';
+import { createDriveLink, createVideoFrame } from '../js/video-player.js';
+
+function openVideo(item) {
+  const player = document.createElement('dialog');
+  player.className = 'mobile-player';
+  player.setAttribute('aria-label', item.name);
+  const bar = document.createElement('header');
+  const done = document.createElement('button');
+  done.type = 'button';
+  done.textContent = 'Done';
+  done.addEventListener('click', () => player.close());
+  const title = document.createElement('strong');
+  title.textContent = item.name;
+  const link = createDriveLink();
+  link.href = item.url;
+  bar.append(done, title, link);
+  player.append(bar, createVideoFrame(item));
+  player.addEventListener('close', () => player.remove());
+  player.addEventListener('keydown', event => event.stopPropagation());
+  document.body.append(player);
+  player.showModal();
+}
 
 function createTile(item, openFolder, preview = false) {
   const folder = item.iconType === 'folder';
-  const tile = document.createElement(folder ? 'button' : 'a');
+  const tile = document.createElement(folder || item.previewUrl ? 'button' : 'a');
   tile.className = 'home-tile';
   if (folder) {
     tile.type = 'button';
     if (preview) tile.setAttribute('aria-haspopup', 'dialog');
     tile.addEventListener('click', () => openFolder(item, tile));
+  } else if (item.previewUrl) {
+    tile.type = 'button';
+    tile.setAttribute('aria-haspopup', 'dialog');
+    tile.addEventListener('click', () => openVideo(item));
   } else {
     tile.href = item.url;
     tile.target = '_blank';
@@ -166,7 +192,10 @@ export function setupMobile({ roots, items }, mobile) {
   });
   window.addEventListener('popstate', event => restore(event.state));
   mobile.addEventListener('change', () => {
-    if (!mobile.matches) dismiss();
+    if (!mobile.matches) {
+      document.querySelector('.mobile-player[open]')?.close();
+      dismiss();
+    }
   });
   if (history.state?.macyViews) restore(history.state);
 }

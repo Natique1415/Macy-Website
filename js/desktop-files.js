@@ -3,6 +3,7 @@ import { setupWindow, setupDesktopIcon } from './windows.js';
 import { createFileSvg, createFolderSvg } from './file-icons.js';
 import { setupDock } from './dock.js';
 import { setupSpotlight } from './spotlight.js';
+import { createDriveLink, createVideoFrame } from './video-player.js';
 
 function createResizeHandle(direction) {
   const handle = document.createElement('div');
@@ -25,9 +26,9 @@ function loadFilePreview(item, container) {
   preview.src = item.thumbnail;
 }
 
-function createRow(item, navigate) {
+function createRow(item, navigate, openItem) {
   const isFolder = item.iconType === 'folder';
-  const row = document.createElement(isFolder ? 'button' : 'a');
+  const row = document.createElement(isFolder || item.previewUrl ? 'button' : 'a');
   row.className = 'folder-file-row';
   row.setAttribute('aria-label', `Open ${item.name}`);
   row.title = item.name;
@@ -37,9 +38,14 @@ function createRow(item, navigate) {
     row.addEventListener('click', () => navigate(item));
     row.append(createFolderSvg());
   } else {
-    row.href = item.url;
-    row.target = '_blank';
-    row.rel = 'noopener';
+    if (item.previewUrl) {
+      row.type = 'button';
+      row.addEventListener('click', () => openItem(item));
+    } else {
+      row.href = item.url;
+      row.target = '_blank';
+      row.rel = 'noopener';
+    }
     const icon = document.createElement('span');
     icon.className = `folder-file-icon ${item.fileTypeClass}`;
     icon.textContent = item.extension;
@@ -97,19 +103,15 @@ function createDesktopIcon(item, index) {
   return icon;
 }
 
-function createFolderWindow() {
+function createDesktopWindow(kind) {
   const overlay = document.createElement('div');
   const windowEl = document.createElement('div');
   const titlebar = document.createElement('div');
   const title = document.createElement('span');
-  const locationBar = document.createElement('div');
-  const body = document.createElement('div');
-  const list = document.createElement('div');
-
-  overlay.className = 'window-overlay folder-overlay';
+  overlay.className = `window-overlay ${kind}-overlay`;
   overlay.setAttribute('aria-hidden', 'true');
 
-  windowEl.className = 'desktop-window folder-window';
+  windowEl.className = `desktop-window ${kind}-window`;
 
   ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'].forEach(function (direction) {
     windowEl.appendChild(createResizeHandle(direction));
@@ -119,6 +121,51 @@ function createFolderWindow() {
   title.className = 'window-title';
   title.setAttribute('aria-live', 'polite');
   titlebar.append(title);
+  windowEl.append(titlebar);
+  return { overlay, windowEl, titlebar, title };
+}
+
+function createVideoWindow(mobile) {
+  const { overlay, windowEl, titlebar, title } = createDesktopWindow('video');
+  const link = createDriveLink();
+  titlebar.append(link);
+  windowEl.setAttribute('role', 'dialog');
+  let frame;
+  const { openWindow, closeWindow, closeBtn } = setupWindow({
+    overlay, windowEl, miniPlayer: true,
+    onClose() {
+      frame?.remove();
+      frame = null;
+    }
+  });
+  windowEl.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeWindow();
+  });
+  mobile.addEventListener('change', () => {
+    if (mobile.matches) closeWindow();
+  });
+
+  function open(item) {
+    if (frame?.src !== item.previewUrl) {
+      frame?.remove();
+      frame = createVideoFrame(item);
+      windowEl.append(frame);
+    }
+    title.textContent = item.name;
+    link.href = item.url;
+    windowEl.setAttribute('aria-label', item.name);
+    closeBtn.setAttribute('aria-label', `Close ${item.name}`);
+    openWindow();
+    closeBtn.focus({ preventScroll: true });
+  }
+  return { overlay, windowEl, open };
+}
+
+function createFolderWindow(openItem) {
+  const { overlay, windowEl, title } = createDesktopWindow('folder');
+  const locationBar = document.createElement('div');
+  const body = document.createElement('div');
+  const list = document.createElement('div');
 
   locationBar.className = 'folder-location-bar';
   const back = navigationButton('‹', 'Back', () => show(history[--position]));
@@ -132,7 +179,7 @@ function createFolderWindow() {
   list.className = 'folder-file-list';
   list.tabIndex = -1;
   body.appendChild(list);
-  windowEl.append(titlebar, locationBar, body);
+  windowEl.append(locationBar, body);
 
   const { openWindow, closeBtn } = setupWindow({ overlay, windowEl });
   const history = [];
@@ -163,7 +210,7 @@ function createFolderWindow() {
     }
     breadcrumbs.scrollLeft = breadcrumbs.scrollWidth;
 
-    list.replaceChildren(...folder.children.map(item => createRow(item, navigate)));
+    list.replaceChildren(...folder.children.map(item => createRow(item, navigate, openItem)));
     if (!folder.children.length) {
       const empty = document.createElement('div');
       empty.className = 'folder-empty-state';
@@ -197,12 +244,21 @@ function createFolderWindow() {
 export function setupDesktop({ roots, items }, mobile) {
   const desktop = document.getElementById('mainContent');
   const windows = new Map();
+  let player;
 
   desktop.addEventListener('pointerdown', event => {
     if (event.target === desktop) desktop.querySelector('.desktop-icon.selected')?.classList.remove('selected');
   });
 
   function openItem(item) {
+    if (item.previewUrl) {
+      if (!player) {
+        player = createVideoWindow(mobile);
+        desktop.append(player.overlay, player.windowEl);
+      }
+      player.open(item);
+      return;
+    }
     if (item.iconType === 'file') {
       window.open(item.url, '_blank', 'noopener');
       return;
@@ -211,7 +267,7 @@ export function setupDesktop({ roots, items }, mobile) {
     let root = item;
     while (root.parent) root = root.parent;
     if (!windows.has(root)) {
-      const folder = createFolderWindow();
+      const folder = createFolderWindow(openItem);
       desktop.append(folder.overlay, folder.windowEl);
       windows.set(root, folder);
     }

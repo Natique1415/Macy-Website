@@ -1,6 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path/posix';
 
+// Only embed recognized Drive file links. Other Drive links still open directly.
+function drivePreview(target) {
+  const match = target.pathname.match(/^\/file\/d\/([\w-]+)(?:\/(?:view|preview|edit))?\/?$/);
+  const id = match?.[1] ?? (target.pathname === '/open' ? target.searchParams.get('id') : null);
+  if (!id || !/^[\w-]+$/.test(id)) return undefined;
+  const preview = new URL(`https://drive.google.com/file/d/${id}/preview`);
+  const key = target.searchParams.get('resourcekey');
+  if (key) preview.searchParams.set('resourcekey', key);
+  return preview.href;
+}
+
 export function* pdfEntries(entries) {
   for (const entry of entries) {
     if (entry.type === 'folder') yield* pdfEntries(entry.children);
@@ -27,6 +38,7 @@ export function generateManifest(addFile, directory = 'desktop-files') {
           throw new Error(`Expected an HTTPS Google Drive link in ${path}`);
         }
         const shortcut = { type: 'file', name: name.slice(0, -5), path: path.slice(0, -5), externalUrl: target.href };
+        shortcut.previewUrl = drivePreview(target);
         if (thumbnail) {
           if (typeof thumbnail !== 'string' || !/^images\/[\w.-]+\.webp$/.test(thumbnail)) {
             throw new Error(`Expected a local WebP thumbnail under images/ in ${path}`);
